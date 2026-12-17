@@ -83,6 +83,7 @@ class DepositController extends Controller
             403
         );
 
-        return response()->json($deposit);
+        // Cadangan callback: tanya Midtrans langsung kalau deposit masih pending.
+        return response()->json($this->depositService->syncWithMidtrans($deposit));
     }
 }

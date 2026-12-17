@@ -185,7 +185,7 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.access'])->group(function (
         Route::post('/transactions', [
             TransactionController::class,
             'store',
-        ]);
+        ])->middleware('throttle:20,1');
 
         Route::get('/transactions/{transaction}', [
             TransactionController::class,
@@ -250,7 +250,7 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.access'])->group(function (
             Route::post('/deposits', [
                 DepositController::class,
                 'store',
-            ]);
+            ])->middleware('throttle:10,1');
 
             Route::get('/deposits/{deposit}', [
                 DepositController::class,

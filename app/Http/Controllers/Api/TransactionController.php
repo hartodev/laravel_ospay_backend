@@ -44,6 +44,9 @@ class TransactionController extends Controller
     {
         abort_if($transaction->user_id !== $request->user()->id, 403);
 
+        // Cadangan callback: tanya Midtrans/IAK langsung (dibatasi 10 detik per transaksi).
+        $transaction = $this->transactionService->syncPending($transaction);
+
         return response()->json($transaction->load('product'));
     }
 }

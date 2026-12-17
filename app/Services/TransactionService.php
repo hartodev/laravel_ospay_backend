@@ -317,6 +317,16 @@ class TransactionService
                     return $lockedTransaction->fresh();
                 }
 
+                /*
+                 * Order ke IAK hanya SEKALI. Kalau iak_response sudah terisi, top-up
+                 * pernah dikirim dan hasilnya masih pending; status selanjutnya
+                 * ditentukan oleh callback IAK / cek status (transactions:check-pending),
+                 * BUKAN dengan mengirim top-up ulang (callback Midtrans bisa datang ganda).
+                 */
+                if (! empty($lockedTransaction->iak_response)) {
+                    return $lockedTransaction->fresh();
+                }
+
                 try {
                     /*
                      * IAK dipanggil hanya di sini.
@@ -1143,7 +1153,7 @@ class TransactionService
         int $basePrice,
         int $sellPrice
     ): void {
-        if ($sellPrice < $basePrice) {
+        if ($sellPrice <= $basePrice) {
             Log::warning('Harga jual di bawah modal', [
                 'base_price' => $basePrice,
                 'sell_price' => $sellPrice,
