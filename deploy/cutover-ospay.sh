@@ -35,8 +35,9 @@ case "$CK" in Mid-client-*) ;; *) die "client key harus berawalan Mid-client- (b
 echo "server key: panjang ${#SK} sidik $(sidik "$SK")   client key: panjang ${#CK} sidik $(sidik "$CK")"
 echo "(cocokkan sidik dengan kunci Midtrans Nexora - akunnya sama)"
 echo "Uji kunci ke Midtrans produksi (hanya membaca)..."
-HC=$(curl -s -o /dev/null -w '%{http_code}' -u "$SK:" "https://api.midtrans.com/v2/CEK-KUNCI-$TS/status")
-echo "  hasil HTTP $HC (404 = kunci sah, order tidak ada; 401 = kunci SALAH)"
+BODY=$(curl -s --max-time 20 -u "$SK:" "https://api.midtrans.com/v2/CEK-KUNCI-$TS/status")
+HC=$(printf %s "$BODY" | grep -o '"status_code":"[0-9]*"' | head -1 | grep -o '[0-9][0-9]*')
+echo "  kode di jawaban Midtrans: ${HC:-kosong} (404 = kunci sah, order tidak ada; 401 = kunci SALAH)"
 [ "$HC" = "404" ] || die "kunci tidak lolos uji, .env belum diubah"
 
 echo; echo "== 3. Uji IAK produksi (cek saldo, hanya membaca) =="
