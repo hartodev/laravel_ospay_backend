@@ -25,6 +25,7 @@ class ProductController extends Controller
                     'product_code' => $product->product_code,
                     'brand' => $product->brand,
                     'type' => $product->type,
+                    'category' => $product->category,
                     'name' => $product->name,
                     'price' => $product->priceForRole($user->role),
                 ];

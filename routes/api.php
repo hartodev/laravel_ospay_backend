@@ -372,3 +372,4 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.access'])->group(function (
 | Rute halaman Akun (app-info, faqs, pages, komisi, kelola konten).
 */
 require __DIR__ . '/api_content.php';
+require __DIR__ . '/api_inquiry.php';
