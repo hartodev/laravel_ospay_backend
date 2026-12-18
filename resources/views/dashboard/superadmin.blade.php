@@ -3,6 +3,12 @@
 
 @section('content')
 {{-- Dua hal yang butuh tindakan admin diletakkan paling depan --}}
+@if (($refundOpen ?? 0) > 0)
+<a href="{{ route('admin.refunds.index') }}"
+   class="mb-4 block rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 hover:border-red-400">
+    <b>{{ $refundOpen }} refund pembeli menunggu</b> (total Rp {{ number_format($refundOpenAmount ?? 0, 0, ',', '.') }}). Buka antrean refund &rarr;
+</a>
+@endif
 <div class="grid gap-4 md:grid-cols-2 mb-4">
     <a href="{{ route('admin.agents.index', ['status' => 'pending']) }}"
        class="card card-pad transition-colors {{ $pendingAgents ? 'border-amber-300 bg-amber-50/60 hover:border-amber-400' : 'hover:border-brand-600/40' }}">

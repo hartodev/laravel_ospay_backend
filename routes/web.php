@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\AdminBrandingController;
 use App\Http\Controllers\Web\AdminCommissionController;
 use App\Http\Controllers\Web\AdminContentController;
 use App\Http\Controllers\Web\AdminProductController;
+use App\Http\Controllers\Web\AdminRefundController;
 use App\Http\Controllers\Web\AgentController;
 use App\Http\Controllers\Web\Auth\PortalController;
 use App\Http\Controllers\Web\Auth\StoreRegisterController;
@@ -221,6 +222,13 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.member', WebCheckRole::clas
         Route::post('/commissions/{commission}/payout', [AdminCommissionController::class, 'payout'])->name('commissions.payout');
         Route::patch('/commissions/{rule}', [AdminCommissionController::class, 'update'])->name('commissions.update');
         Route::delete('/commissions/{rule}', [AdminCommissionController::class, 'destroy'])->name('commissions.destroy');
+
+        // Antrean refund pembeli QRIS
+        Route::get('/refunds', [AdminRefundController::class, 'index'])->name('refunds.index');
+        Route::post('/refunds/{transaction}/retry', [AdminRefundController::class, 'retry'])
+            ->middleware('throttle:20,1')->name('refunds.retry');
+        Route::post('/refunds/{transaction}/complete', [AdminRefundController::class, 'complete'])
+            ->middleware('throttle:20,1')->name('refunds.complete');
 
         // Tema warna (mobile + web)
         Route::get('/tema', [WebAppThemeController::class, 'edit'])->name('theme.edit');

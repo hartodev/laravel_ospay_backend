@@ -25,6 +25,10 @@ class DashboardController extends Controller
                 'activeProducts' => Products::where('status', 'active')->count(),
                 'needsPricing' => Products::whereColumn('price_user', 'base_price')
                     ->whereColumn('price_agent', 'base_price')->count(),
+                'refundOpen' => Transactions::where('payment_method', 'midtrans')
+                    ->whereIn('refund_status', ['pending', 'failed', 'processing'])->count(),
+                'refundOpenAmount' => (int) Transactions::where('payment_method', 'midtrans')
+                    ->whereIn('refund_status', ['pending', 'failed', 'processing'])->sum('refund_amount'),
                 'trxToday' => Transactions::whereDate('created_at', today())->count(),
                 'trxSuccessToday' => Transactions::whereDate('created_at', today())
                     ->where('status', 'success')->count(),

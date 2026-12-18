@@ -12,6 +12,10 @@
 <body>
     @php
         $u = auth()->user();
+        $refundOpen = $u->isSuperAdmin()
+            ? \App\Models\Transactions::query()->where('payment_method', 'midtrans')
+                ->whereIn('refund_status', ['pending', 'failed', 'processing'])->count()
+            : 0;
 
         // [label, route, pola aktif, ikon]
         $menu = match (true) {
@@ -20,6 +24,7 @@
                 ['Agen', 'admin.agents.index', 'admin.agents.*', 'users'],
                 ['Produk & Harga', 'admin.products.index', 'admin.products.*', 'tag'],
                 ['Aturan Komisi', 'admin.commissions.index', 'admin.commissions.*', 'coins'],
+                ['Antrean Refund' . ($refundOpen ? " ({$refundOpen})" : ''), 'admin.refunds.index', 'admin.refunds.*', 'receipt'],
                 ['Konten Aplikasi', 'admin.content.index', 'admin.content.*', 'globe'],
                 ['Logo & Ikon', 'admin.content.logo', 'admin.content.logo*', 'image'],
                 ['Tema Warna', 'admin.theme.edit', 'admin.theme.*', 'palette'],
