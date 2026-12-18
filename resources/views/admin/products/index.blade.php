@@ -15,7 +15,7 @@
           class="card p-4 text-sm" onsubmit="this.querySelector('button').disabled = true">
         @csrf
         <div class="font-semibold mb-1">Import dari file pricelist (.xlsx)</div>
-        <p class="text-slate-500 mb-3">Aturannya sama dengan sync. Sheet pascabayar dilewati.</p>
+        <p class="text-slate-500 mb-3">Aturannya sama dengan sync. Sheet Pasca masuk sebagai produk tagihan (harga dihitung saat cek tagihan). Setelah impor, harga jual yang tertinggal dinaikkan otomatis.</p>
         <div class="flex gap-2">
             <input type="file" name="file" accept=".xlsx" required class="flex-1 text-sm">
             <button class="btn-secondary">Import</button>

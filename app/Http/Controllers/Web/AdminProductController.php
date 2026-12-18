@@ -22,7 +22,8 @@ class AdminProductController extends Controller
     {
         $products = Products::query()
             ->when($request->boolean('needs_pricing'), function ($q) {
-                $q->whereColumn('price_user', 'base_price')
+                $q->where('category', 'prepaid')
+                    ->whereColumn('price_user', 'base_price')
                     ->whereColumn('price_agent', 'base_price');
             })
             ->when($request->search, function ($q) use ($request) {
@@ -93,6 +94,13 @@ class AdminProductController extends Controller
 
         try {
             $r = $importService->import($request->file('file')->getRealPath());
+
+            // Modal berubah karena impor: segera naikkan harga jual yang tertinggal (tidak pernah menurunkan).
+            try {
+                \Illuminate\Support\Facades\Artisan::call('products:price-tiers', ['--repair' => true, '--apply' => true]);
+            } catch (Throwable $e) {
+                report($e);
+            }
         } catch (Throwable $e) {
             report($e);
 
