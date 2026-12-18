@@ -49,8 +49,7 @@ class CreateTransactionVaService extends Midtrans
 
                 'quantity' => 1,
 
-                'name' =>
-                $transaction->product->name,
+                'name' => mb_substr((string) $transaction->product->name, 0, 50),
             ]],
 
             'customer_details' => [
