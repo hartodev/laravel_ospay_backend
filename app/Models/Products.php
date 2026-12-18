@@ -13,6 +13,9 @@ class Products extends Model
 {
     use HasFactory;
 
+    /** Produk yang sengaja tidak dijual (token PLN di bawah 20.000). Tetap tersembunyi walau sinkronisasi IAK mengaktifkannya. */
+    public const HIDDEN_CODES = ['hpln5000', 'hpln10000', 'hpln15000'];
+
     protected $guarded = [];
      protected $casts = [
             'base_price' => 'integer',
@@ -52,7 +55,7 @@ class Products extends Model
 
     public function isActive(): bool
     {
-        return $this->status === 'active';
+        return $this->status === 'active' && ! in_array($this->product_code, self::HIDDEN_CODES, true);
     }
 
     /**
@@ -67,7 +70,7 @@ class Products extends Model
     /** Produk aktif DAN hasil sinkron IAK: satu-satunya yang boleh dijual. */
     public function scopeSellable($query)
     {
-        return $query->where('status', 'active')->syncedFromIak();
+        return $query->where('status', 'active')->whereNotIn('product_code', self::HIDDEN_CODES)->syncedFromIak();
     }
 
     public function isSyncedFromIak(): bool
