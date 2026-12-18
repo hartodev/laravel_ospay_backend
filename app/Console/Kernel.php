@@ -26,7 +26,8 @@ class Kernel extends ConsoleKernel
         $schedule->command(CheckPendingTransactions::class)->everyFiveMinutes()->withoutOverlapping();
         $schedule->command(RetryFailedRefunds::class)->everyFifteenMinutes()->withoutOverlapping();
         $schedule->command(ExpireStaleDeposits::class)->hourly()->withoutOverlapping();
-        $schedule->command(SyncPriceList::class)->dailyAt('03:00')->withoutOverlapping();
+        // Sinkron harian hanya bila IAK_PRODUCTION=true; daftar harga sandbox tidak boleh menimpa harga nyata.
+        $schedule->command(SyncPriceList::class)->dailyAt('03:00')->withoutOverlapping()->when(fn () => (bool) config('iak.is_production'));
         // Setelah sinkron harga modal: produk baru / modal naik otomatis dapat harga jual yang masih beruntung.
         $schedule->command('products:price-tiers --repair --apply')->dailyAt('03:30')->withoutOverlapping()->appendOutputTo(storage_path('logs/price-tiers.log'));
     }
