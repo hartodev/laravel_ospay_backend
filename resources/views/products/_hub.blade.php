@@ -41,6 +41,14 @@
     }
 @endphp
 
+<a href="{{ route('pasca.index') }}" class="card mb-4 flex items-center justify-between gap-4 p-5 transition hover:shadow-md sm:p-6">
+    <span>
+        <span class="block font-bold tracking-tight text-slate-900">Bayar Tagihan</span>
+        <span class="mt-0.5 block text-sm text-slate-500">PLN pascabayar, PDAM, BPJS, PBB, internet, cicilan, dan lainnya</span>
+    </span>
+    <span class="text-sm font-semibold text-brand-600">Cek tagihan &rarr;</span>
+</a>
+
 <div class="grid gap-4 lg:grid-cols-2">
     @foreach ($groups as $title => $items)
         @continue(empty($items))

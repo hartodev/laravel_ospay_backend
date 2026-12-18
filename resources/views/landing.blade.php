@@ -119,7 +119,7 @@
             <p class="label mt-5">Pilih nominal</p>
             <div id="chips" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
             <div class="mt-6 flex items-center justify-between rounded-xl bg-paper p-4">
-                <span class="text-sm text-slate-500">Total bayar (contoh)</span>
+                <span class="text-sm text-slate-500">Harga mulai dari</span>
                 <span id="total" class="text-2xl font-extrabold tracking-tight text-slate-900">Rp 0</span>
             </div>
             @auth
@@ -223,10 +223,11 @@
 
 <script>
 (function () {
+    var P = @json($prices ?? []);
     var D = {
-        pulsa: { lbl: 'Nomor HP tujuan', ph: '08xxxxxxxxxx', items: [[5000,6500],[10000,11500],[25000,26500],[50000,51500],[100000,101500],[200000,201500]] },
-        data:  { lbl: 'Nomor HP tujuan', ph: '08xxxxxxxxxx', items: [['3 GB',22000],['8 GB',45000],['15 GB',70000],['30 GB',110000]] },
-        pln:   { lbl: 'Nomor meter / ID pelanggan', ph: '12345678901', items: [[20000,22500],[50000,52500],[100000,102500],[200000,202500]] }
+        pulsa: { lbl: 'Nomor HP tujuan', ph: '08xxxxxxxxxx', items: P.pulsa || [] },
+        data:  { lbl: 'Nomor HP tujuan', ph: '08xxxxxxxxxx', items: [['3 GB',null],['8 GB',null],['15 GB',null],['30 GB',null]] },
+        pln:   { lbl: 'Nomor meter / ID pelanggan', ph: '12345678901', items: P.pln || [] }
     };
     var chips = document.getElementById('chips'), total = document.getElementById('total'),
         tabs = document.getElementById('tabs'), no = document.getElementById('no'), lbl = document.getElementById('lbl');
@@ -249,7 +250,7 @@
             b.onclick = function () {
                 chips.querySelectorAll('button').forEach(function (x) { x.className = x.className.replace(' bg-brand-700 text-white border-brand-700', ''); });
                 b.className += ' bg-brand-700 text-white border-brand-700';
-                total.textContent = rp(it[1]);
+                total.textContent = it[1] ? rp(it[1]) : 'Lihat di halaman beli';
             };
             chips.appendChild(b);
         });

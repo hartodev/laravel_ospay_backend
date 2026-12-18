@@ -28,6 +28,7 @@ class Transactions extends Model
         'base_price' => 'integer',
         'sell_price' => 'integer',
         'iak_response' => 'array',
+        'bill_detail' => 'array',
         'midtrans_response' => 'array',
         'refund_amount' => 'integer',
         'refunded_at' => 'datetime',

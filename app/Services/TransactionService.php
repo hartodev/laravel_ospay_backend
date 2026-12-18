@@ -28,6 +28,56 @@ class TransactionService
         private CommissionService $commissionService
     ) {}
 
+    /** Kirim pesanan ke IAK: prabayar (top-up) atau tagihan (pay-pasca). */
+    protected function sendToIak(Transactions $transaction): array
+    {
+        if ($this->isPasca($transaction)) {
+            if (empty($transaction->iak_tr_id)) {
+                throw new \RuntimeException('tr_id tagihan tidak ada.');
+            }
+
+            return app(\App\Services\Iak\PostpaidService::class)->pay((string) $transaction->iak_tr_id);
+        }
+
+        return $this->topUpService->topUp(
+            (string) $transaction->customer_id,
+            $this->productCode($transaction),
+            (string) $transaction->ref_id
+        );
+    }
+
+    protected function checkIak(Transactions $transaction): array
+    {
+        if ($this->isPasca($transaction)) {
+            return app(\App\Services\Iak\PostpaidService::class)->checkStatus((string) $transaction->ref_id);
+        }
+
+        return $this->checkStatusService->check((string) $transaction->ref_id);
+    }
+
+    protected function isPasca(Transactions $transaction): bool
+    {
+        return ! empty($transaction->iak_tr_id) || $transaction->product?->category === 'postpaid';
+    }
+
+    /** IAK pascabayar: response_code 00 = sukses, 39 atau kosong = masih diproses, kode lain = gagal. */
+    protected function normalizePascaStatus(array $data): string
+    {
+        $rc = trim((string) ($data['response_code'] ?? ''));
+        $pesan = strtolower(trim((string) ($data['message'] ?? '')));
+
+        if ($rc === '00') {
+            // Jawaban "inquiry" berarti pembayaran belum tercatat di IAK.
+            return str_contains($pesan, 'inquiry') ? 'pending' : 'success';
+        }
+
+        if ($rc === '' || $rc === '39' || str_contains($pesan, 'pending') || str_contains($pesan, 'process')) {
+            return 'pending';
+        }
+
+        return 'failed';
+    }
+
     /**
      * ================================================================
      * PURCHASE
@@ -58,6 +108,14 @@ class TransactionService
             throw ValidationException::withMessages([
                 'customer_id' => [
                     'Pesanan yang sama baru saja dibuat. Cek menu Riwayat sebelum mengulang, atau tunggu 2 menit.',
+                ],
+            ]);
+        }
+
+        if ($product->category === 'postpaid') {
+            throw ValidationException::withMessages([
+                'product' => [
+                    'Tagihan harus dicek dulu lewat menu Bayar Tagihan.',
                 ],
             ]);
         }
@@ -349,11 +407,7 @@ class TransactionService
                     /*
                      * IAK dipanggil hanya di sini.
                      */
-                    $response = $this->topUpService->topUp(
-                        (string) $lockedTransaction->customer_id,
-                        $this->productCode($lockedTransaction),
-                        (string) $lockedTransaction->ref_id
-                    );
+                    $response = $this->sendToIak($lockedTransaction);
 
                     /*
                      * Proses hasil IAK.
@@ -417,11 +471,7 @@ class TransactionService
         }
 
         try {
-            $response = $this->topUpService->topUp(
-                (string) $transaction->customer_id,
-                $this->productCode($transaction),
-                (string) $transaction->ref_id
-            );
+            $response = $this->sendToIak($transaction);
 
             return $this->applyIakResponse(
                 $transaction,
@@ -461,11 +511,7 @@ class TransactionService
         }
 
         try {
-            $response = $this->topUpService->topUp(
-                (string) $transaction->customer_id,
-                $this->productCode($transaction),
-                (string) $transaction->ref_id
-            );
+            $response = $this->sendToIak($transaction);
 
             return $this->applyIakResponse(
                 $transaction,
@@ -1124,9 +1170,7 @@ class TransactionService
         }
 
         try {
-            $response = $this->checkStatusService->check(
-                (string) $transaction->ref_id
-            );
+            $response = $this->checkIak($transaction);
 
             if ($this->isIakNotFound($response)) {
                 return $this->handleIakNotFound($transaction);
@@ -1293,6 +1337,10 @@ class TransactionService
     ): string {
         $data = $response['data'] ?? $response;
 
+        if (is_array($data) && array_key_exists('response_code', $data) && ! array_key_exists('status', $data)) {
+            return $this->normalizePascaStatus($data);
+        }
+
         $status = trim((string) ($data['status'] ?? ''));
 
         $rc = strtolower(
@@ -1376,6 +1424,8 @@ class TransactionService
         $sn =
             $response['sn']
             ?? $response['data']['sn']
+            ?? $response['noref']
+            ?? $response['data']['noref']
             ?? null;
 
         if (

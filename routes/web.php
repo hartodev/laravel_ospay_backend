@@ -64,7 +64,7 @@ Route::redirect('/admin/content', '/admin/konten');
 */
 Route::domain($mainDomain)->group(function () {
 
-    Route::get('/', fn () => view('landing'))->name('home');
+    Route::get('/', fn () => view('landing', ['prices' => \App\Support\LandingPrices::get()]))->name('home');
 
     /*
     | PEMBELIAN TAMU (tanpa login)
@@ -165,6 +165,10 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.member', WebCheckRole::clas
     */
     Route::middleware(WebCheckRole::class.':agen,user')->group(function () {
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+        Route::get('/tagihan', [\App\Http\Controllers\Web\PascaController::class, 'index'])->name('pasca.index');
+        Route::post('/tagihan/cek', [\App\Http\Controllers\Web\PascaController::class, 'inquiry'])->middleware('throttle:20,1')->name('pasca.inquiry');
+        Route::post('/tagihan/bayar', [\App\Http\Controllers\Web\PascaController::class, 'checkout'])->middleware('throttle:10,1')->name('pasca.checkout');
+        Route::get('/tagihan/{uuid}', [\App\Http\Controllers\Web\PascaController::class, 'bill'])->where('uuid', '[0-9a-fA-F\-]{36}')->name('pasca.bill');
 
         Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
         Route::get('/transactions/create', [TransactionController::class, 'create'])->name('transactions.create');

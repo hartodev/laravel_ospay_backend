@@ -373,3 +373,4 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.access'])->group(function (
 */
 require __DIR__ . '/api_content.php';
 require __DIR__ . '/api_inquiry.php';
+require __DIR__ . '/api_pasca.php';

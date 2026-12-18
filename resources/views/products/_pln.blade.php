@@ -19,7 +19,7 @@
     {{-- Tab jenis layanan --}}
     <div class="flex border-b border-slate-200 text-sm font-semibold" role="tablist">
         @foreach ($tabs as [$k, $label])
-            <a href="{{ $q(['kind' => $k]) }}" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}"
+            <a href="{{ $k === 'postpaid' ? route('pasca.index', ['group' => 'pln']) : $q(['kind' => $k]) }}" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}"
                class="relative flex-1 px-4 py-3.5 text-center transition {{ $tab === $k ? 'text-brand-600' : 'text-slate-500 hover:text-slate-800' }}">
                 {{ $label }}
                 @if ($tab === $k)<span class="absolute inset-x-0 bottom-0 h-0.5 bg-brand-500"></span>@endif

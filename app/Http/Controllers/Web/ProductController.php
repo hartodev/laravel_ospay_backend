@@ -27,7 +27,7 @@ class ProductController extends Controller
             ? (in_array($request->query('kind'), ['prepaid', 'postpaid'], true) ? $request->query('kind') : 'prepaid')
             : null;
 
-        $active = fn () => Products::sellable();
+        $active = fn () => Products::sellable()->where('category', 'prepaid');
 
         $products = $active()
             ->when($request->category, fn ($q, $v) => $q->where('category', $v))

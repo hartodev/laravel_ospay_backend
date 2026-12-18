@@ -54,6 +54,15 @@ class PricelistImportService
                 $iPrice = array_search('Price', $header, true);
 
                 if ($iCode === false || $iPrice === false) {
+                                        if ($iCode !== false && in_array('Fee', $header, true) && in_array('Commission', $header, true)) {
+                        [$pc, $pu] = (new PascaImporter)->import($rows, $header, (int) $iCode);
+                        $created += $pc;
+                        $updated += $pu;
+                        $sheets++;
+
+                        continue;
+                    }
+
                     $skipped[] = $sheet->getTitle();
 
                     continue;
