@@ -6,6 +6,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use App\Console\Commands\CheckPendingTransactions;
 use App\Console\Commands\RetryFailedRefunds;
 use App\Console\Commands\AlertStuckRefunds;
+use App\Console\Commands\CheckIakBalance;
 use App\Console\Commands\ExpireStaleDeposits;
 use App\Console\Commands\SyncPriceList;
 use App\Console\Commands\ImportPriceList;
@@ -27,6 +28,7 @@ class Kernel extends ConsoleKernel
         $schedule->command(CheckPendingTransactions::class)->everyFiveMinutes()->withoutOverlapping();
         $schedule->command(RetryFailedRefunds::class)->everyFifteenMinutes()->withoutOverlapping();
         $schedule->command(AlertStuckRefunds::class)->hourly()->withoutOverlapping();
+        $schedule->command(CheckIakBalance::class)->everyThirtyMinutes()->withoutOverlapping();
         $schedule->command(ExpireStaleDeposits::class)->hourly()->withoutOverlapping();
         // Sinkron harian hanya bila IAK_PRODUCTION=true; daftar harga sandbox tidak boleh menimpa harga nyata.
         $schedule->command(SyncPriceList::class)->dailyAt('03:00')->withoutOverlapping()->when(fn () => (bool) config('iak.is_production'));

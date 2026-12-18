@@ -29,6 +29,8 @@ class DashboardController extends Controller
                     ->whereIn('refund_status', ['pending', 'failed', 'processing'])->count(),
                 'refundOpenAmount' => (int) Transactions::where('payment_method', 'midtrans')
                     ->whereIn('refund_status', ['pending', 'failed', 'processing'])->sum('refund_amount'),
+                'iakBalance' => \Illuminate\Support\Facades\Cache::get('iak.balance'),
+                'iakLow' => (int) config('iak.low_balance', 100000),
                 'trxToday' => Transactions::whereDate('created_at', today())->count(),
                 'trxSuccessToday' => Transactions::whereDate('created_at', today())
                     ->where('status', 'success')->count(),
