@@ -44,6 +44,24 @@ class TransactionService
             $customerId
         );
 
+        // Anti pesanan ganda: nomor + produk yang sama dalam 2 menit ditolak.
+        // Melindungi dari tombol ditekan dua kali dan dari aplikasi yang timeout lalu mengulang.
+        $duplicate = Transactions::query()
+            ->where('user_id', $user->id)
+            ->where('product_id', $product->id)
+            ->where('customer_id', $customerId)
+            ->whereIn('status', ['pending', 'processing', 'success'])
+            ->where('created_at', '>=', now()->subMinutes(2))
+            ->exists();
+
+        if ($duplicate) {
+            throw ValidationException::withMessages([
+                'customer_id' => [
+                    'Pesanan yang sama baru saja dibuat. Cek menu Riwayat sebelum mengulang, atau tunggu 2 menit.',
+                ],
+            ]);
+        }
+
         if (! $product->isActive() || ! $product->isSyncedFromIak()) {
             throw ValidationException::withMessages([
                 'product' => [
