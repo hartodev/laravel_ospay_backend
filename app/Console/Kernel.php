@@ -27,6 +27,8 @@ class Kernel extends ConsoleKernel
         $schedule->command(RetryFailedRefunds::class)->everyFifteenMinutes()->withoutOverlapping();
         $schedule->command(ExpireStaleDeposits::class)->hourly()->withoutOverlapping();
         $schedule->command(SyncPriceList::class)->dailyAt('03:00')->withoutOverlapping();
+        // Setelah sinkron harga modal: produk baru / modal naik otomatis dapat harga jual yang masih beruntung.
+        $schedule->command('products:price-tiers --repair --apply')->dailyAt('03:30')->withoutOverlapping()->appendOutputTo(storage_path('logs/price-tiers.log'));
     }
     /**
      * Register the commands for the application.

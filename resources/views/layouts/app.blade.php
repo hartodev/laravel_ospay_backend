@@ -130,7 +130,7 @@
             @include('partials.flash')
 
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mb-6 sm:mb-8">
-                {{ trim($__env->yieldContent('heading') ?: $__env->yieldContent('title')) }}</h1>
+                {!! trim($__env->yieldContent('heading') ?: $__env->yieldContent('title')) !!}</h1>
 
             @yield('content')
         </div>

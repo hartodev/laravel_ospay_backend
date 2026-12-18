@@ -43,6 +43,7 @@ class PriceTiers extends Command
         {--fee=0.78 : Biaya QRIS (persen) yang ditutup harga user}
         {--guest-over-user=300 : Harga tamu = harga user + rupiah ini}
         {--force : Timpa juga harga yang sudah pernah diatur}
+        {--repair : Naikkan hanya harga yang marginnya tipis/tamu di bawah user (untuk jadwal harian)}
         {--apply : Simpan perubahan (tanpa ini hanya pratinjau)}
         {--revert= : Kembalikan harga dari batch cadangan}';
 
@@ -81,6 +82,7 @@ class PriceTiers extends Command
         $atas = (int) $this->option('guest-over-user');
         $force = (bool) $this->option('force');
         $apply = (bool) $this->option('apply');
+        $repair = (bool) $this->option('repair');
         $batch = date('YmdHis');
 
         if ($apply) {
@@ -101,7 +103,7 @@ class PriceTiers extends Command
         $untungAgen = 0;
         $contoh = [];
 
-        $query->orderBy('id')->chunkById(500, function ($chunk) use ($fee, $atas, $force, $apply, $batch, &$diubah, &$jumlah, &$untungUser, &$untungAgen, &$contoh) {
+        $query->orderBy('id')->chunkById(500, function ($chunk) use ($fee, $atas, $force, $repair, $apply, $batch, &$diubah, &$jumlah, &$untungUser, &$untungAgen, &$contoh) {
             $cadangan = [];
 
             foreach ($chunk as $p) {
@@ -110,7 +112,7 @@ class PriceTiers extends Command
 
                 $user = (int) $p->price_user;
 
-                if ($force || $user <= $modal) {
+                if ($force || $user <= $modal || ($repair && $user - (int) round($user * $fee / 100) - $modal < 100)) {
                     $user = self::hitung(self::TINGKAT_USER, $modal, $fee);
                     $baru['price_user'] = $user;
                     $jumlah['user']++;
@@ -119,7 +121,7 @@ class PriceTiers extends Command
 
                 $agen = (int) $p->price_agent;
 
-                if ($force || $agen <= $modal) {
+                if ($force || $agen <= $modal || ($repair && $agen - $modal < 50)) {
                     // Harga agen selalu di bawah harga user.
                     $agen = min(self::hitung(self::TINGKAT_AGEN, $modal), max($modal + 1, $user - 50));
                     $baru['price_agent'] = $agen;
@@ -127,7 +129,7 @@ class PriceTiers extends Command
                     $untungAgen += $agen - $modal;
                 }
 
-                if (($force || $p->price_guest === null) && $user > $modal) {
+                if (($force || $p->price_guest === null || ($repair && (int) $p->price_guest < $user)) && $user > $modal) {
                     $baru['price_guest'] = (int) (ceil(($user + $atas) / 100) * 100);
                     $jumlah['tamu']++;
                 }
