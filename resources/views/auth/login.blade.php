@@ -9,6 +9,7 @@
     <label class="flex items-center gap-2 text-sm">
         <input type="checkbox" name="remember" value="1"> Ingat saya
     </label>
+    <div class="text-right text-sm"><a class="link" href="{{ route('password.request') }}">Lupa password?</a></div>
     <button class="btn-primary w-full">Masuk</button>
 </form>
 @endsection

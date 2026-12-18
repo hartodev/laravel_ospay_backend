@@ -62,6 +62,12 @@ Route::middleware('tenant')->group(function () {
         AuthController::class,
         'login',
     ])->middleware('throttle:login');
+
+    // Lupa password: kirim tautan atur ulang lewat email (jawaban selalu sama)
+    Route::post('/forgot-password', [
+        \App\Http\Controllers\Web\Auth\PasswordResetController::class,
+        'sendLinkApi',
+    ])->middleware('throttle:5,1');
 });
 
 /*

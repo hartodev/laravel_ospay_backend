@@ -61,6 +61,12 @@ class User extends Authenticatable
         });
     }
 
+    /** Email atur ulang password memakai tampilan OSPAY (tautan ke halaman web). */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Notifications\OspayResetPassword($token));
+    }
+
     /** Nama yang tampil sebagai nama toko. */
     public function storeLabel(): string
     {
