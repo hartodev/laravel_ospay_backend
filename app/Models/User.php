@@ -30,14 +30,6 @@ class User extends Authenticatable
         'parent_agent_id',
         'subdomain',
         'store_name',
-        'name',
-        'store_name',
-        'subdomain',
-        'email',
-        'phone',
-        'password',
-        'role',
-        'status',
     ];
 
     protected $hidden = [

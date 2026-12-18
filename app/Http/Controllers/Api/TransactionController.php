@@ -14,7 +14,14 @@ class TransactionController extends Controller
 
     public function index(Request $request)
     {
-        return $request->user()->transactions()->with('product')->latest()->paginate(15);
+        $transactions = $request->user()->transactions()->with('product')->latest()->paginate(15);
+
+        // Harga modal produk tidak boleh ikut keluar ke pembeli.
+        $transactions->getCollection()->each(
+            fn (Transactions $t) => $t->product?->makeHidden('base_price')
+        );
+
+        return $transactions;
     }
 
     public function store(Request $request)
@@ -47,6 +54,9 @@ class TransactionController extends Controller
         // Cadangan callback: tanya Midtrans/IAK langsung (dibatasi 10 detik per transaksi).
         $transaction = $this->transactionService->syncPending($transaction);
 
-        return response()->json($transaction->load('product'));
+        $transaction->load('product');
+        $transaction->product?->makeHidden('base_price');
+
+        return response()->json($transaction);
     }
 }

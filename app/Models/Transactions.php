@@ -15,6 +15,15 @@ class Transactions extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+    /**
+     * Tidak ikut keluar di JSON API: harga modal dan balasan mentah IAK
+     * (memuat saldo deposit IAK). Kode di server tetap bisa membacanya.
+     */
+    protected $hidden = [
+        'base_price',
+        'iak_response',
+    ];
     protected $casts = [
         'base_price' => 'integer',
         'sell_price' => 'integer',

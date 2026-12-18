@@ -984,6 +984,65 @@ class TransactionService
     }
 
     /**
+     * IAK menjawab cek status dengan rc 06 (transaksi tidak ditemukan).
+     */
+    protected function isIakNotFound(array $response): bool
+    {
+        $data = $response['data'] ?? $response;
+
+        return is_array($data)
+            && trim((string) ($data['rc'] ?? '')) === '06';
+    }
+
+    /**
+     * IAK tidak mengenal ref_id ini.
+     *
+     * - Kalau top-up pernah dijawab IAK (iak_response terisi) atau transaksi
+     *   masih baru (< 15 menit), JANGAN dianggap gagal: jawaban "tidak
+     *   ditemukan" bisa datang sementara top-up masih diproses.
+     * - Selain itu top-up memang tidak pernah sampai ke IAK, jadi aman
+     *   ditandai gagal: saldo agen dilepas / pembayaran QRIS direfund.
+     */
+    protected function handleIakNotFound(
+        Transactions $transaction
+    ): Transactions {
+        return DB::transaction(function () use ($transaction) {
+            $locked = Transactions::where('id', $transaction->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($locked->status !== 'pending') {
+                return $locked;
+            }
+
+            if (
+                ! empty($locked->iak_response)
+                || $locked->created_at->gt(now()->subMinutes(15))
+            ) {
+                $locked->update(['checked_at' => now()]);
+
+                return $locked->fresh();
+            }
+
+            Log::warning('IAK tidak mengenal ref_id, transaksi ditandai gagal.', [
+                'transaction_id' => $locked->id,
+                'ref_id' => $locked->ref_id,
+                'payment_method' => $locked->payment_method,
+            ]);
+
+            $notReceived = [
+                'status' => '2',
+                'rc' => '06',
+                'message' => 'Pesanan tidak diterima penyedia layanan, dana dikembalikan.',
+            ];
+
+            return $locked->payment_method === 'wallet'
+                ? $this->handleAgentIakResponse($locked, $notReceived)
+                : $this->handleIakResponse($locked, $notReceived);
+        });
+    }
+
+    /**
      * Pembayaran Midtrans expired / dibatalkan / ditolak.
      * Tidak menyentuh transaksi yang sudah paid atau success.
      */
@@ -1050,6 +1109,10 @@ class TransactionService
             $response = $this->checkStatusService->check(
                 (string) $transaction->ref_id
             );
+
+            if ($this->isIakNotFound($response)) {
+                return $this->handleIakNotFound($transaction);
+            }
 
             return $this->applyIakResponse(
                 $transaction,
