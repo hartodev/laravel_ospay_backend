@@ -301,7 +301,7 @@ class CallbackController extends Controller
                 }
 
                 $lockedTransaction->update([
-                    'payment_status' => 'failed',
+                    'payment_status' => 'cancelled',
                     'status' => 'failed',
                 ]);
 

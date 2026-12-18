@@ -939,7 +939,7 @@ class TransactionService
 
         if ($status === 'settlement' || $status === 'capture') {
             if (($result['fraud_status'] ?? null) === 'deny') {
-                return $this->markPaymentFailed($transaction, 'failed');
+                return $this->markPaymentFailed($transaction, 'cancelled');
             }
 
             // Jangan anggap lunas kalau nominal di Midtrans berbeda.
@@ -975,7 +975,7 @@ class TransactionService
         }
 
         if ($status === 'cancel' || $status === 'deny') {
-            return $this->markPaymentFailed($transaction, 'failed');
+            return $this->markPaymentFailed($transaction, 'cancelled');
         }
 
         $transaction->update(['checked_at' => now()]);
