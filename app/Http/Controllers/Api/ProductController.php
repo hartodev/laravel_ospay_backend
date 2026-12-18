@@ -17,7 +17,7 @@ class ProductController extends Controller
 
         $products = Products::sellable()
             ->when($request->category, fn($q) => $q->where('category', $request->category))
-            ->when($request->type, fn($q) => $q->where('type', $request->type))
+            ->when($request->type, fn($q) => $q->where('type', str_replace(' ', '-', strtolower(trim($request->type)))))
             ->get()
             ->map(function (Products $product) use ($user) {
                 return [

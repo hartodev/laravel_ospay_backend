@@ -99,7 +99,7 @@ class AdminProductController extends Controller
             return back()->with('error', 'Import gagal: ' . $e->getMessage());
         }
 
-        $msg = "Import selesai ({$r['sheets']} sheet). Produk baru: {$r['created']}, diupdate: {$r['updated']}.";
+        $msg = "Import selesai ({$r['sheets']} sheet). Produk baru: {$r['created']}, diupdate: {$r['updated']}, dinonaktifkan karena tidak ada di file: {$r['deactivated']}.";
 
         $back = back()->with('success', $msg);
 

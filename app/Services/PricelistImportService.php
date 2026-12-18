@@ -43,8 +43,9 @@ class PricelistImportService
         $updated = 0;
         $sheets = 0;
         $skipped = [];
+        $seen = [];
 
-        DB::transaction(function () use ($spreadsheet, &$existing, &$created, &$updated, &$sheets, &$skipped) {
+        DB::transaction(function () use ($spreadsheet, &$existing, &$created, &$updated, &$sheets, &$skipped, &$seen) {
             foreach ($spreadsheet->getWorksheetIterator() as $sheet) {
                 $rows = $sheet->toArray(null, false, false, false);
                 $header = array_map(fn ($h) => trim((string) $h), $rows[0] ?? []);
@@ -77,6 +78,7 @@ class PricelistImportService
                     }
 
                     // "Rp 1.400" -> 1400
+                    $seen[$code] = true;
                     $price = (int) preg_replace('/\D/', '', (string) ($row[$iPrice] ?? '0'));
                     $status = strtolower(trim((string) ($row[$iStatus] ?? ''))) === 'active'
                         ? 'active'
@@ -93,6 +95,9 @@ class PricelistImportService
                             'base_price' => $price,
                             'status' => $status,
                             'raw_response' => $raw,
+                            'type' => $type,
+                            'brand' => $iOperator !== false ? trim((string) $row[$iOperator]) : null,
+                            'name' => trim((string) ($row[$iName] ?? '')) ?: $code,
                             'updated_at' => now(),
                         ]);
                         $updated++;
@@ -128,6 +133,16 @@ class PricelistImportService
             }
         });
 
+        $deactivated = 0;
+        // Produk prabayar yang tidak ada lagi di file IAK dinonaktifkan (hanya bila file tampak lengkap).
+        if ($sheets >= 8 && count($seen) >= 3000) {
+            $deactivated = DB::table('products')
+                ->where('category', 'prepaid')
+                ->where('status', 'active')
+                ->whereNotIn('product_code', array_map('strval', array_keys($seen)))
+                ->update(['status' => 'inactive', 'updated_at' => now()]);
+        }
+
         $spreadsheet->disconnectWorksheets();
 
         return [
@@ -135,6 +150,7 @@ class PricelistImportService
             'updated' => $updated,
             'sheets' => $sheets,
             'skipped_sheets' => $skipped,
+            'deactivated' => $deactivated,
         ];
     }
 }
