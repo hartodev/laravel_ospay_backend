@@ -23,9 +23,9 @@ class InquiryController extends Controller
 
         $id = preg_replace('/[\s\-.]/', '', $data['customer_id']);
 
-        if (! preg_match('/^[0-9]{11}$/', $id)) {
+        if (! preg_match('/^[0-9]{11,12}$/', $id)) {
             return response()->json([
-                'message' => 'Nomor meter PLN harus 11 digit angka.',
+                'message' => 'Nomor meter (11 digit) atau ID pelanggan (12 digit) PLN harus berupa angka.',
             ], 422);
         }
 

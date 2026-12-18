@@ -1183,10 +1183,10 @@ class TransactionService
         ) {
             $meter = preg_replace('/[\s\-.]/', '', $customerId);
 
-            if (! preg_match('/^[0-9]{11}$/', $meter)) {
+            if (! preg_match('/^[0-9]{11,12}$/', $meter)) {
                 throw ValidationException::withMessages([
                     'customer_id' => [
-                        'Nomor meter PLN harus 11 digit angka.',
+                        'Nomor meter (11 digit) atau ID pelanggan (12 digit) PLN harus berupa angka.',
                     ],
                 ]);
             }

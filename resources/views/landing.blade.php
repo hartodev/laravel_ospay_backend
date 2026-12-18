@@ -226,7 +226,7 @@
     var D = {
         pulsa: { lbl: 'Nomor HP tujuan', ph: '08xxxxxxxxxx', items: [[5000,6500],[10000,11500],[25000,26500],[50000,51500],[100000,101500],[200000,201500]] },
         data:  { lbl: 'Nomor HP tujuan', ph: '08xxxxxxxxxx', items: [['3 GB',22000],['8 GB',45000],['15 GB',70000],['30 GB',110000]] },
-        pln:   { lbl: 'Nomor meter (11 digit)', ph: '12345678901', items: [[20000,22500],[50000,52500],[100000,102500],[200000,202500]] }
+        pln:   { lbl: 'Nomor meter / ID pelanggan', ph: '12345678901', items: [[20000,22500],[50000,52500],[100000,102500],[200000,202500]] }
     };
     var chips = document.getElementById('chips'), total = document.getElementById('total'),
         tabs = document.getElementById('tabs'), no = document.getElementById('no'), lbl = document.getElementById('lbl');

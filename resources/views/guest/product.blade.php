@@ -4,7 +4,7 @@
 @php
     $isPhone = (bool) preg_match('/pulsa|data|sms|telp|telepon|paket|roaming/i', (string) $product->type);
     $isPln = $product->category === 'prepaid' && preg_match('/pln/i', (string) $product->type);
-    $label = $isPhone ? 'Nomor HP tujuan' : ($isPln ? 'Nomor meter (11 digit)' : 'Nomor / ID tujuan');
+    $label = $isPhone ? 'Nomor HP tujuan' : ($isPln ? 'Nomor meter / ID pelanggan' : 'Nomor / ID tujuan');
     $placeholder = $isPhone ? '08xxxxxxxxxx' : ($isPln ? '12345678901' : 'Nomor atau ID pelanggan');
 @endphp
 
