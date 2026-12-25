@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Products;
+use App\Support\PriceHistory;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -161,6 +162,7 @@ class PriceTiers extends Command
                     ];
 
                     Products::query()->whereKey($p->id)->update($baru);
+                    PriceHistory::log($p->id, $p->only(PriceHistory::FIELDS), $baru, 'otomatis');
                 }
             }
 
@@ -223,7 +225,17 @@ class PriceTiers extends Command
         $n = 0;
 
         DB::table('product_price_backups')->where('batch', $batch)->orderBy('id')->chunkById(500, function ($rows) use (&$n) {
+            $kini = Products::query()->whereIn('id', $rows->pluck('product_id'))->get()->keyBy('id');
+
             foreach ($rows as $r) {
+                if ($kini->has($r->product_id)) {
+                    PriceHistory::log((int) $r->product_id, $kini[$r->product_id]->only(PriceHistory::FIELDS), [
+                        'price_user' => $r->price_user,
+                        'price_agent' => $r->price_agent,
+                        'price_guest' => $r->price_guest,
+                    ], 'urungkan');
+                }
+
                 Products::query()->whereKey($r->product_id)->update([
                     'price_user' => $r->price_user,
                     'price_agent' => $r->price_agent,

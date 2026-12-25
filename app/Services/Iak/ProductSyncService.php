@@ -3,7 +3,11 @@
 namespace App\Services\Iak;
 
 use App\Models\Products;
+use App\Support\PriceHistory;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use RuntimeException;
+use Throwable;
 
 class ProductSyncService
 {
@@ -25,6 +29,10 @@ class ProductSyncService
      */
     public function sync(): array
     {
+        if (! config('iak.is_production')) {
+            throw new RuntimeException('Sync dikunci: aplikasi ini memakai IAK sandbox, harganya tidak boleh menimpa harga asli.');
+        }
+
         $response = $this->priceListService->getAll();
 
         $rc = $response['data']['rc'] ?? null;
@@ -39,6 +47,10 @@ class ProductSyncService
         $items = collect($response['data']['pricelist'] ?? [])
             ->filter(fn($item) => is_array($item) && isset($item['product_code']));
 
+        if ($items->isEmpty()) {
+            throw new RuntimeException('IAK mengirim daftar harga kosong. Tidak ada yang diubah.');
+        }
+
         $created = 0;
         $updated = 0;
 
@@ -47,14 +59,23 @@ class ProductSyncService
                 ? 'active'
                 : 'inactive';
 
+            $price = (int) ($item['product_price'] ?? 0);
+
+            // Tanpa harga modal produk tidak bisa dijual dengan benar.
+            if ($price <= 0) {
+                $status = 'inactive';
+            }
+
             $product = Products::where('product_code', $item['product_code'])->first();
 
             if ($product) {
-                $product->update([
-                    'base_price' => (int) $item['product_price'],
-                    'status' => $status,
-                    'raw_response' => $item,
-                ]);
+                $before = $product->only(PriceHistory::FIELDS);
+                $change = ['status' => $status, 'raw_response' => $item]
+                    + ($price > 0 ? ['base_price' => $price] : []);
+
+                // hidden_by_admin tidak disentuh: produk yang disembunyikan admin tetap tersembunyi.
+                $product->update($change);
+                PriceHistory::log($product->id, $before, $change, 'sync');
 
                 $updated++;
             } else {
@@ -65,10 +86,11 @@ class ProductSyncService
                     'type' => $item['product_type'] ?? null,
                     'name' => $item['product_nominal'] ?? $item['product_code'],
                     'description' => $item['product_details'] ?? null,
-                    'base_price' => (int) $item['product_price'],
-                    'price_user' => (int) $item['product_price'],
-                    'price_agent' => (int) $item['product_price'],
+                    'base_price' => $price,
+                    'price_user' => $price,
+                    'price_agent' => $price,
                     'status' => $status,
+                    'hidden_by_admin' => Products::hiddenByDefault($item['product_code'], $item['product_type'] ?? null),
                     'raw_response' => $item,
                 ]);
 
@@ -76,6 +98,30 @@ class ProductSyncService
             }
         }
 
+        Cache::forever('products.last_sync', [
+            'at' => now()->toIso8601String(),
+            'message' => "{$created} produk baru, {$updated} diperbarui.",
+        ]);
+
         return ['created' => $created, 'updated' => $updated];
+    }
+
+    /**
+     * Untuk tombol Sync: sesudah modal diperbarui, harga jual yang tertinggal langsung dinaikkan.
+     *
+     * @return array{created: int, updated: int}
+     */
+    public function syncAndReprice(): array
+    {
+        @set_time_limit(300);
+        $result = $this->sync();
+
+        try {
+            Artisan::call('products:price-tiers', ['--repair' => true, '--apply' => true]);
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        return $result;
     }
 }

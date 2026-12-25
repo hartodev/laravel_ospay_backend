@@ -16,7 +16,8 @@ class SyncPriceList extends Command
     {
         try {
             $result = $productSyncService->sync();
-        } catch (RuntimeException $e) {
+        } catch (\Throwable $e) {
+            report($e);
             $this->error($e->getMessage());
 
             return self::FAILURE;

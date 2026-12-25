@@ -101,7 +101,9 @@ class SetProductMargin extends Command
                 }
 
                 if ($apply) {
+                    $lama = $p->only(\App\Support\PriceHistory::FIELDS);
                     $p->update($new);
+                    \App\Support\PriceHistory::log($p->id, $lama, $new, 'massal');
                 }
 
                 $changed++;

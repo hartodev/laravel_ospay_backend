@@ -29,6 +29,7 @@ class PascaService
         return Products::query()
             ->where('category', 'postpaid')
             ->where('status', 'active')
+            ->where('hidden_by_admin', false)
             ->whereNotNull('raw_response');
     }
 

@@ -33,9 +33,7 @@ class AdminCommissionController extends Controller
                 ->orderByDesc('id')
                 ->paginate(30),
             'withoutCommission' => $withoutCommission,
-            'noMarginProducts' => Products::where('status', 'active')
-                ->whereColumn('price_user', '<=', 'base_price')
-                ->count(),
+            'noMarginProducts' => Products::needsMargin()->count(),
             'totalCommissions' => Commissions::count(),
             'totalAmount' => (int) Commissions::sum('amount'),
             'pendingCommissions' => Commissions::with(['agent', 'transaction.product'])

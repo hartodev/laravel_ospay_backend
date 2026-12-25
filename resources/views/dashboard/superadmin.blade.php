@@ -26,7 +26,7 @@
             {{ $pendingAgents ? 'Tinjau pendaftaran' : 'Tidak ada antrean' }}
         </div>
     </a>
-    <a href="{{ route('admin.products.index', ['needs_pricing' => 1, 'status' => 'active']) }}"
+    <a href="{{ route('admin.products.index', ['needs_pricing' => 1]) }}"
        class="card card-pad transition-colors {{ $needsPricing ? 'border-amber-300 bg-amber-50/60 hover:border-amber-400' : 'hover:border-brand-600/40' }}">
         <div class="stat-label">Produk aktif belum diberi margin</div>
         <div class="stat-value text-4xl {{ $needsPricing ? '!text-amber-700' : '' }}">{{ number_format($needsPricing, 0, ',', '.') }}</div>

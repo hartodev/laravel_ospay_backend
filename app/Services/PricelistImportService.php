@@ -38,6 +38,7 @@ class PricelistImportService
         $spreadsheet = $reader->load($path);
 
         $existing = Products::pluck('id', 'product_code')->all();
+        $oldPrices = Products::pluck('base_price', 'product_code')->all();
 
         $created = 0;
         $updated = 0;
@@ -45,7 +46,7 @@ class PricelistImportService
         $skipped = [];
         $seen = [];
 
-        DB::transaction(function () use ($spreadsheet, &$existing, &$created, &$updated, &$sheets, &$skipped, &$seen) {
+        DB::transaction(function () use ($spreadsheet, $oldPrices, &$existing, &$created, &$updated, &$sheets, &$skipped, &$seen) {
             foreach ($spreadsheet->getWorksheetIterator() as $sheet) {
                 $rows = $sheet->toArray(null, false, false, false);
                 $header = array_map(fn ($h) => trim((string) $h), $rows[0] ?? []);
@@ -109,6 +110,14 @@ class PricelistImportService
                             'name' => trim((string) ($row[$iName] ?? '')) ?: $code,
                             'updated_at' => now(),
                         ]);
+                        if (isset($oldPrices[$code])) {
+                            \App\Support\PriceHistory::log(
+                                (int) $existing[$code],
+                                ['base_price' => $oldPrices[$code]],
+                                ['base_price' => $price],
+                                'impor'
+                            );
+                        }
                         $updated++;
 
                         continue;
@@ -127,6 +136,7 @@ class PricelistImportService
                         'price_user' => $price,
                         'price_agent' => $price,
                         'status' => $status,
+                        'hidden_by_admin' => Products::hiddenByDefault($code, $type),
                         'raw_response' => $raw,
                         'created_at' => now(),
                         'updated_at' => now(),

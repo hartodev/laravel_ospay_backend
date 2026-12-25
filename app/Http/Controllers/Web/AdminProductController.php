@@ -12,20 +12,20 @@ use Throwable;
 class AdminProductController extends Controller
 {
     /**
-     * ?needs_pricing=1 -> hanya produk yang price_user/price_agent masih
-     *                     sama dengan base_price (belum di-review admin)
+     * ?tab=tagihan     -> produk tagihan (tanpa harga tetap); selain itu prabayar
+     * ?needs_pricing=1 -> hanya produk dijual yang belum ada untungnya
      * ?search=...      -> cari di name/product_code/brand
-     * ?category=...    -> prepaid/postpaid
-     * ?status=...      -> active/inactive
+     * ?type=...        -> jenis produk
+     * ?status=...      -> dijual/disembunyikan/gangguan
      */
     public function index(Request $request)
     {
+        $tab = $request->query('tab') === 'tagihan' ? 'tagihan' : 'prabayar';
+        $category = $tab === 'tagihan' ? 'postpaid' : 'prepaid';
+
         $products = Products::query()
-            ->when($request->boolean('needs_pricing'), function ($q) {
-                $q->where('category', 'prepaid')
-                    ->whereColumn('price_user', 'base_price')
-                    ->whereColumn('price_agent', 'base_price');
-            })
+            ->where('category', $category)
+            ->when($tab === 'prabayar' && $request->boolean('needs_pricing'), fn ($q) => $q->needsMargin())
             ->when($request->search, function ($q) use ($request) {
                 $q->where(function ($q) use ($request) {
                     $q->where('name', 'like', "%{$request->search}%")
@@ -33,13 +33,28 @@ class AdminProductController extends Controller
                         ->orWhere('brand', 'like', "%{$request->search}%");
                 });
             })
-            ->when($request->category, fn ($q, $v) => $q->where('category', $v))
-            ->when($request->status, fn ($q, $v) => $q->where('status', $v))
+            ->when($request->query('type'), fn ($q, $v) => $q->where('type', $v))
+            ->when($request->status, fn ($q, $v) => match ($v) {
+                'dijual', 'active' => $q->sellable(),
+                'disembunyikan' => $q->where('hidden_by_admin', true),
+                'gangguan', 'inactive' => $q->where('status', '!=', 'active'),
+                default => $q,
+            })
             ->latest('id')
             ->paginate(30)
             ->withQueryString();
 
-        return view('admin.products.index', ['products' => $products]);
+        return view('admin.products.index', [
+            'products' => $products,
+            'tab' => $tab,
+            'types' => Products::where('category', $category)->whereNotNull('type')->distinct()->orderBy('type')->pluck('type'),
+            'counts' => [
+                'prabayar' => Products::where('category', 'prepaid')->count(),
+                'tagihan' => Products::where('category', 'postpaid')->count(),
+            ],
+            'sandbox' => ! config('iak.is_production'),
+            'lastSync' => \Illuminate\Support\Facades\Cache::get('products.last_sync'),
+        ]);
     }
 
     /**
@@ -76,7 +91,28 @@ class AdminProductController extends Controller
             }
         }
 
+        // Status di form = keputusan admin. Status IAK (kolom status) tidak ikut diubah.
+        if (isset($data['status'])) {
+            if ($data['status'] === 'active' && Products::needsAmount($product->product_code)) {
+                return back()->with('error', 'Layanan ini butuh isian nominal yang belum didukung OSPay, jadi belum bisa dijual.');
+            }
+
+            $data['hidden_by_admin'] = $data['status'] === 'inactive';
+            unset($data['status']);
+
+            if (! $data['hidden_by_admin'] && $product->status !== 'active') {
+                $warnings[] = 'Produk belum tampil ke pelanggan karena masih nonaktif dari IAK.';
+            }
+        }
+
+        // Tagihan tidak punya harga tetap.
+        if ($product->category === 'postpaid') {
+            unset($data['price_user'], $data['price_agent'], $data['price_guest']);
+        }
+
+        $before = $product->only(\App\Support\PriceHistory::FIELDS);
         $product->update($data);
+        \App\Support\PriceHistory::log($product->id, $before, $data, 'admin');
 
         $redirect = back()->with('success', "Produk {$product->product_code} berhasil diupdate.");
 

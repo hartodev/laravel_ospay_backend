@@ -24,9 +24,8 @@ class DashboardController extends Controller
             return view('dashboard.superadmin', [
                 'pendingAgents' => User::where('role', 'agen')->where('status', 'pending')->count(),
                 'activeAgents' => User::where('role', 'agen')->where('status', 'active')->count(),
-                'activeProducts' => Products::where('status', 'active')->count(),
-                'needsPricing' => Products::whereColumn('price_user', 'base_price')
-                    ->whereColumn('price_agent', 'base_price')->count(),
+                'activeProducts' => Products::sellable()->count(),
+                'needsPricing' => Products::needsMargin()->count(),
                 'refundOpen' => Transactions::where('payment_method', 'midtrans')
                     ->whereIn('refund_status', ['pending', 'failed', 'processing'])->count(),
                 'refundOpenAmount' => (int) Transactions::where('payment_method', 'midtrans')

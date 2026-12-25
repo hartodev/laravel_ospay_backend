@@ -1347,7 +1347,7 @@ class TransactionService
         }
 
         $isPhoneProduct = (bool) preg_match(
-            '/pulsa|data|sms|telp|telepon|paket|roaming/i',
+            '/pulsa|data|sms|telp|telepon|paket|roaming|bicara/i',
             (string) $product->type
         );
 

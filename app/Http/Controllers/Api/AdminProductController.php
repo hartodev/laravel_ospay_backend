@@ -23,8 +23,7 @@ class AdminProductController extends Controller
     {
         $products = Products::query()
             ->when($request->boolean('needs_pricing'), function ($q) {
-                $q->whereColumn('price_user', 'base_price')
-                    ->whereColumn('price_agent', 'base_price');
+                $q->needsMargin();
             })
             ->when($request->search, function ($q) use ($request) {
                 $q->where(function ($q) use ($request) {
@@ -34,12 +33,15 @@ class AdminProductController extends Controller
                 });
             })
             ->when($request->category, fn($q) => $q->where('category', $request->category))
-            ->when($request->status, fn($q) => $q->where('status', $request->status))
+            ->when($request->status === 'active', fn($q) => $q->where('status', 'active')->where('hidden_by_admin', false))
+            ->when($request->status === 'inactive', fn($q) => $q->where(
+                fn($w) => $w->where('status', '!=', 'active')->orWhere('hidden_by_admin', true)
+            ))
             ->latest()
             ->paginate(30);
 
         // Khusus superadmin: harga modal boleh terlihat.
-        $products->getCollection()->makeVisible('base_price');
+        $products->getCollection()->makeVisible('base_price')->each(fn(Products $p) => $this->effectiveStatus($p));
 
         return response()->json($products);
     }
@@ -80,12 +82,40 @@ class AdminProductController extends Controller
             $warnings[] = "price_agent ({$data['price_agent']}) di bawah base_price ({$product->base_price}) - margin akan negatif.";
         }
 
+        // Status dari admin disimpan terpisah, supaya tidak tertimpa saat sync IAK.
+        if (isset($data['status'])) {
+            if ($data['status'] === 'active' && Products::needsAmount($product->product_code)) {
+                throw ValidationException::withMessages([
+                    'status' => ['Layanan ini butuh isian nominal yang belum didukung OSPay.'],
+                ]);
+            }
+
+            $data['hidden_by_admin'] = $data['status'] === 'inactive';
+            unset($data['status']);
+        }
+
+        if ($product->category === 'postpaid') {
+            unset($data['price_user'], $data['price_agent'], $data['price_guest']);
+        }
+
+        $before = $product->only(\App\Support\PriceHistory::FIELDS);
         $product->update($data);
+        \App\Support\PriceHistory::log($product->id, $before, $data, 'admin');
 
         return response()->json([
             'message' => 'Produk berhasil diupdate.',
-            'product' => $product->fresh()->makeVisible('base_price'),
+            'product' => $this->effectiveStatus($product->fresh()->makeVisible('base_price')),
             'warnings' => $warnings,
         ]);
+    }
+
+    /** Aplikasi mobile hanya mengenal satu status: aktif kalau IAK aktif DAN tidak disembunyikan admin. */
+    private function effectiveStatus(Products $product): Products
+    {
+        if ($product->hidden_by_admin) {
+            $product->setAttribute('status', 'inactive');
+        }
+
+        return $product;
     }
 }

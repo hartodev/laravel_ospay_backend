@@ -220,6 +220,10 @@ Route::middleware(['tenant', 'auth:sanctum', \Laravel\Sanctum\Http\Middleware\Au
         Route::post('/agents/{user}/activate', [AdminAgentController::class, 'activate'])->name('agents.activate');
 
         Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+        Route::get('/products/margin', [\App\Http\Controllers\Web\AdminMarginController::class, 'index'])->name('products.margin');
+        Route::post('/products/margin', [\App\Http\Controllers\Web\AdminMarginController::class, 'store'])->middleware('throttle:10,1,margin')->name('products.margin.store');
+        Route::post('/products/margin/urungkan', [\App\Http\Controllers\Web\AdminMarginController::class, 'revert'])->middleware('throttle:10,1,margin')->name('products.margin.revert');
+        Route::get('/products/riwayat', [\App\Http\Controllers\Web\AdminMarginController::class, 'history'])->name('products.history');
         Route::patch('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
         Route::post('/products/sync', [ProductController::class, 'sync'])->name('products.sync');
         Route::post('/products/import', [AdminProductController::class, 'import'])->name('products.import');

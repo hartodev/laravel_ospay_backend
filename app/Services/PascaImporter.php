@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Products;
 use Illuminate\Support\Facades\DB;
 
 /** Mengimpor sheet "Pasca Pricelist" (kode, nama, fee, komisi, status) ke tabel products sebagai category=postpaid. */
@@ -18,11 +19,13 @@ class PascaImporter
             str_starts_with($c, 'PBB') => 'pbb',
             (bool) preg_match('/^(PDAM|PAM|WA|AETRA|PALYJA)/', $c) => 'pdam',
             (bool) preg_match('/^(ESAMSAT|PKB|PAJAK)/', $c) => 'pajak',
+            (bool) preg_match('/^(PGAS|PERTAGAS)/', $c) => 'gas',
+            (bool) preg_match('/^FN(ALLIANZ|JIWASRAYA|PRUDENTIAL)/', $c) => 'asuransi',
             str_starts_with($c, 'FN') => 'finance',
             str_starts_with($c, 'HP') => 'hp',
-            (bool) preg_match('/^(TELKOM|SPEEDY)/', $c), str_contains($n, 'INDIHOME') => 'internet',
-            (bool) preg_match('/VISION|SKYNINDO|PARABOLA|NEXMEDIA|\bTV\b/', $c . ' ' . $n) => 'tv',
-            (bool) preg_match('/^(AIA|PRU)/', $c), str_contains($n, 'PREMI') => 'asuransi',
+            (bool) preg_match('/^(TELKOM|SPEEDY|BIZNET|CBN|FIRSTMEDIA|MYREPUBLIC|XLHOME|XLSATU)/', $c), str_contains($n, 'INDIHOME') => 'internet',
+            (bool) preg_match('/VISION|SKYNINDO|PARABOLA|NEXMEDIA|TVNEX|\bTV\b/', $c . ' ' . $n) => 'tv',
+            (bool) preg_match('/^(AIA|PRU)/', $c), str_contains($n, 'PREMI'), str_contains($n, 'ASURANSI') => 'asuransi',
             default => 'lainnya',
         };
     }
@@ -89,6 +92,7 @@ class PascaImporter
                 'price_user' => 0,
                 'price_agent' => 0,
                 'status' => $status,
+                'hidden_by_admin' => Products::hiddenByDefault($code, 'pasca-' . $group),
                 'raw_response' => $raw,
                 'created_at' => now(),
                 'updated_at' => now(),

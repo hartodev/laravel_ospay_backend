@@ -84,9 +84,13 @@ class ProductController extends Controller
     public function sync(ProductSyncService $productSyncService)
     {
         try {
-            $result = $productSyncService->sync();
+            $result = $productSyncService->syncAndReprice();
         } catch (RuntimeException $e) {
             return back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'IAK sedang tidak bisa dihubungi. Coba lagi beberapa menit lagi.');
         }
 
         return back()->with(

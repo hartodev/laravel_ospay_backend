@@ -14,6 +14,7 @@ return [
         'bpjs' => 'BPJS',
         'pbb' => 'PBB',
         'pajak' => 'Pajak / Samsat',
+        'gas' => 'Gas',
         'internet' => 'Internet & Telepon',
         'tv' => 'TV Berlangganan',
         'hp' => 'HP Pascabayar',
