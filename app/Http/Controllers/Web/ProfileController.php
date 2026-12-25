@@ -41,7 +41,11 @@ class ProfileController extends Controller
             ]);
         }
 
-        $user->update(['password' => Hash::make($data['password'])]);
+        // remember_token baru: "ingat saya" di browser lain ikut hangus.
+        $user->forceFill([
+            'password' => Hash::make($data['password']),
+            'remember_token' => \Illuminate\Support\Str::random(60),
+        ])->save();
 
         // Cabut token API lama (kalau akun ini juga dipakai dari aplikasi mobile).
         $user->tokens()->delete();

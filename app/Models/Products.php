@@ -17,6 +17,12 @@ class Products extends Model
     public const HIDDEN_CODES = ['hpln5000', 'hpln10000', 'hpln15000'];
 
     protected $guarded = [];
+
+    /** Harga modal dan data mentah IAK tidak ikut keluar di JSON API. */
+    protected $hidden = [
+        'base_price',
+        'raw_response',
+    ];
      protected $casts = [
             'base_price' => 'integer',
             'price_user' => 'integer',

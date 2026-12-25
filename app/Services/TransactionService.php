@@ -11,6 +11,7 @@ use App\Services\WalletService;
 use App\Services\CommissionService;
 use App\Services\Iak\TopUpService;
 use App\Services\Midtrans\CreateTransactionVaService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -60,22 +61,80 @@ class TransactionService
         return ! empty($transaction->iak_tr_id) || $transaction->product?->category === 'postpaid';
     }
 
-    /** IAK pascabayar: response_code 00 = sukses, 39 atau kosong = masih diproses, kode lain = gagal. */
+    /** IAK pascabayar: field status didahulukan, lalu response_code. Yang tidak pasti = pending. */
     protected function normalizePascaStatus(array $data): string
     {
-        $rc = trim((string) ($data['response_code'] ?? ''));
+        $rc = trim((string) ($data['response_code'] ?? $data['rc'] ?? ''));
         $pesan = strtolower(trim((string) ($data['message'] ?? '')));
+
+        // Cek status: 1 = sukses, 2 = gagal, 3 = diproses, 0 = belum diterima IAK.
+        $status = trim((string) ($data['status'] ?? ''));
+
+        if ($status === '1') {
+            return 'success';
+        }
+
+        if ($status === '2') {
+            return 'failed';
+        }
+
+        if ($status !== '') {
+            return 'pending';
+        }
 
         if ($rc === '00') {
             // Jawaban "inquiry" berarti pembayaran belum tercatat di IAK.
             return str_contains($pesan, 'inquiry') ? 'pending' : 'success';
         }
 
-        if ($rc === '' || $rc === '39' || str_contains($pesan, 'pending') || str_contains($pesan, 'process')) {
-            return 'pending';
+        /*
+         * Hanya kode ini yang pasti gagal. Kode lain (gangguan, IP ditolak, tanda
+         * tangan salah, sudah dibayar, dll.) dibiarkan pending dan ditentukan lewat
+         * cek status, supaya uang tidak dikembalikan untuk tagihan yang terbayar.
+         */
+        return in_array($rc, ['07', '37', '38'], true) ? 'failed' : 'pending';
+    }
+
+    /** Jawaban cek status yang menolak PERMINTAANNYA, bukan hasil transaksi pelanggan. */
+    protected function isIakRequestError(Transactions $transaction, array $response): bool
+    {
+        $data = $response['data'] ?? $response;
+
+        if (! is_array($data)) {
+            return true;
         }
 
-        return 'failed';
+        $rc = trim((string) ($data['response_code'] ?? $data['rc'] ?? ''));
+
+        if (! $this->isPasca($transaction)) {
+            return in_array($rc, ['102', '107', '110', '117', '204', '205'], true);
+        }
+
+        if (in_array($rc, ['100', '101', '102', '103', '107', '110', '117'], true)) {
+            return true;
+        }
+
+        return in_array($rc, ['91', '92', '105'], true)
+            && ! in_array(trim((string) ($data['status'] ?? '')), ['1', '2', '3'], true);
+    }
+
+    /** Pesanan ini pernah diterima / diproses IAK? (jangan dianggap gagal walau "tidak ditemukan") */
+    protected function wasReceivedByIak(Transactions $transaction): bool
+    {
+        $response = $transaction->iak_response;
+
+        if (empty($response)) {
+            return false;
+        }
+
+        if (! $this->isPasca($transaction)) {
+            return true;
+        }
+
+        $data = is_array($response['data'] ?? null) ? $response['data'] : $response;
+
+        return in_array(trim((string) ($data['response_code'] ?? $data['rc'] ?? '')), ['05', '39', '201'], true)
+            || trim((string) ($data['status'] ?? '')) === '3';
     }
 
     /**
@@ -93,6 +152,40 @@ class TransactionService
             $product,
             $customerId
         );
+
+        // Dua klik yang datang bersamaan: hanya satu yang boleh lewat.
+        $lock = Cache::lock(
+            'purchase.' . sha1($user->id . '|' . $product->id . '|' . $customerId),
+            120
+        );
+
+        if (! $lock->get()) {
+            throw ValidationException::withMessages([
+                'customer_id' => [
+                    'Pesanan yang sama sedang diproses. Cek menu Riwayat sebelum mengulang.',
+                ],
+            ]);
+        }
+
+        try {
+            return $this->purchaseLocked(
+                $user,
+                $product,
+                $customerId,
+                $sellPriceOverride
+            );
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** Isi purchase(); hanya dipanggil saat kunci anti pesanan ganda sudah dipegang. */
+    protected function purchaseLocked(
+        User $user,
+        Products $product,
+        string $customerId,
+        ?int $sellPriceOverride
+    ): Transactions {
 
         // Anti pesanan ganda: nomor + produk yang sama dalam 2 menit ditolak.
         // Melindungi dari tombol ditekan dua kali dan dari aplikasi yang timeout lalu mengulang.
@@ -665,7 +758,8 @@ class TransactionService
         array $response
     ): Transactions {
         $status = $this->normalizeIakStatus(
-            $response
+            $response,
+            $transaction
         );
 
         /*
@@ -775,7 +869,8 @@ class TransactionService
         array $response
     ): Transactions {
         $status = $this->normalizeIakStatus(
-            $response
+            $response,
+            $transaction
         );
 
         /*
@@ -1047,15 +1142,32 @@ class TransactionService
         return $transaction->fresh();
     }
 
+    /** Refund pembayaran yang masuk setelah pesanan gagal. Kegagalan refund tercatat di antrean refund. */
+    public function refundLatePayment(Transactions $transaction): Transactions
+    {
+        return $this->refundService->process($transaction);
+    }
+
     /**
      * IAK menjawab cek status dengan rc 06 (transaksi tidak ditemukan).
      */
-    protected function isIakNotFound(array $response): bool
+    protected function isIakNotFound(Transactions $transaction, array $response): bool
     {
         $data = $response['data'] ?? $response;
 
-        return is_array($data)
-            && trim((string) ($data['rc'] ?? '')) === '06';
+        if (! is_array($data)) {
+            return false;
+        }
+
+        // Tagihan: status 0 atau kode 42 = permintaan bayar belum diterima IAK.
+        if ($this->isPasca($transaction)) {
+            $rc = trim((string) ($data['response_code'] ?? $data['rc'] ?? ''));
+
+            return ! in_array($rc, ['05', '39', '201'], true)
+                && (trim((string) ($data['status'] ?? '')) === '0' || $rc === '42');
+        }
+
+        return trim((string) ($data['rc'] ?? '')) === '06';
     }
 
     /**
@@ -1079,9 +1191,14 @@ class TransactionService
                 return $locked;
             }
 
+            // Dihitung sejak PERTAMA kali "tidak ditemukan", bukan sejak pesanan dibuat:
+            // pembeli bisa membayar QRIS belasan menit setelah pesanan dibuat.
+            $key = 'iak.notfound.' . $locked->id;
+            Cache::add($key, now()->timestamp, now()->addDays(3));
+
             if (
-                ! empty($locked->iak_response)
-                || $locked->created_at->gt(now()->subMinutes(15))
+                $this->wasReceivedByIak($locked)
+                || now()->timestamp - (int) Cache::get($key) < 15 * 60
             ) {
                 $locked->update(['checked_at' => now()]);
 
@@ -1172,9 +1289,23 @@ class TransactionService
         try {
             $response = $this->checkIak($transaction);
 
-            if ($this->isIakNotFound($response)) {
+            if ($this->isIakRequestError($transaction, $response)) {
+                Log::error('Cek status ditolak IAK, transaksi dibiarkan pending.', [
+                    'ref_id' => $transaction->ref_id,
+                    'rc' => $response['data']['response_code'] ?? $response['data']['rc'] ?? null,
+                    'message' => $response['data']['message'] ?? null,
+                ]);
+
+                $transaction->update(['checked_at' => now()]);
+
+                return $transaction->fresh();
+            }
+
+            if ($this->isIakNotFound($transaction, $response)) {
                 return $this->handleIakNotFound($transaction);
             }
+
+            Cache::forget('iak.notfound.' . $transaction->id);
 
             return $this->applyIakResponse(
                 $transaction,
@@ -1333,12 +1464,13 @@ class TransactionService
      * ================================================================
      */
     protected function normalizeIakStatus(
-        array $response
+        array $response,
+        Transactions $transaction
     ): string {
         $data = $response['data'] ?? $response;
 
-        if (is_array($data) && array_key_exists('response_code', $data) && ! array_key_exists('status', $data)) {
-            return $this->normalizePascaStatus($data);
+        if ($this->isPasca($transaction)) {
+            return is_array($data) ? $this->normalizePascaStatus($data) : 'pending';
         }
 
         $status = trim((string) ($data['status'] ?? ''));

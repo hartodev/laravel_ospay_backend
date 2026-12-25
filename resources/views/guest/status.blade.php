@@ -49,7 +49,7 @@
             <dl class="space-y-4 text-sm">
                 <div class="flex items-start justify-between gap-4"><dt class="text-slate-500">Total bayar</dt><dd class="font-semibold text-slate-900">Rp {{ number_format($transaction->sell_price, 0, ',', '.') }}</dd></div>
                 <div class="flex items-start justify-between gap-4"><dt class="text-slate-500">Metode bayar</dt><dd class="font-semibold text-slate-900">QRIS</dd></div>
-                <div class="flex items-start justify-between gap-4"><dt class="text-slate-500">Waktu pesan</dt><dd class="font-semibold text-slate-900">{{ $transaction->created_at->format('d M Y H:i') }}</dd></div>
+                <div class="flex items-start justify-between gap-4"><dt class="text-slate-500">Waktu pesan</dt><dd class="font-semibold text-slate-900">{{ $transaction->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</dd></div>
                 @if ($transaction->payment_status)
                     <div class="flex items-center justify-between gap-4"><dt class="text-slate-500">Status bayar</dt><dd>@include('partials.badge', ['status' => $transaction->payment_status])</dd></div>
                 @endif

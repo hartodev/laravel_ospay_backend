@@ -7,9 +7,9 @@
         <div class="dl-row"><div class="dl-key">No. transaksi</div><div class="font-mono">{{ $deposit->transaction_number }}</div></div>
         <div class="dl-row"><div class="dl-key">Nominal</div><div class="font-medium">Rp {{ number_format($deposit->amount, 0, ',', '.') }}</div></div>
         <div class="dl-row"><div class="dl-key">Status</div>@include('partials.badge', ['status' => $deposit->status])</div>
-        <div class="dl-row"><div class="dl-key">Dibuat</div><div>{{ $deposit->created_at->format('d M Y H:i') }}</div></div>
+        <div class="dl-row"><div class="dl-key">Dibuat</div><div>{{ $deposit->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</div></div>
         @if ($deposit->paid_at)
-            <div class="dl-row"><div class="dl-key">Dibayar</div><div>{{ $deposit->paid_at->format('d M Y H:i') }}</div></div>
+            <div class="dl-row"><div class="dl-key">Dibayar</div><div>{{ $deposit->paid_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</div></div>
         @endif
     </div>
 

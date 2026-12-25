@@ -24,7 +24,7 @@
                 @if ($p) {{ count($p->sections ?? []) }} bagian @else <span class="text-amber-600">Belum ada</span> @endif
             </div>
             <div class="text-xs text-slate-400 mt-1">
-                @if ($p) {{ $p->is_active ? 'Aktif' : 'Nonaktif' }} &middot; diubah {{ $p->updated_at?->format('d M Y H:i') }} @else Tidak tampil di aplikasi @endif
+                @if ($p) {{ $p->is_active ? 'Aktif' : 'Nonaktif' }} &middot; diubah {{ $p->updated_at?->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }} @else Tidak tampil di aplikasi @endif
             </div>
             <div class="mt-2 text-xs link">Edit &rarr;</div>
         </a>

@@ -144,7 +144,7 @@ class CallbackController extends Controller
     protected function handlePaymentSuccess(
         Transactions $transaction
     ): JsonResponse {
-        DB::transaction(function () use ($transaction) {
+        $latePayment = DB::transaction(function () use ($transaction): bool {
             $lockedTransaction = Transactions::where(
                 'id',
                 $transaction->id
@@ -153,22 +153,45 @@ class CallbackController extends Controller
                 ->firstOrFail();
 
             if ($lockedTransaction->status === 'success') {
-                return;
+                return false;
             }
 
             if (
                 $lockedTransaction->status === 'failed'
                 && $lockedTransaction->payment_status === 'paid'
             ) {
-                return;
+                return false;
+            }
+
+            // Uang masuk setelah pesanan terlanjur kedaluwarsa / dibatalkan: kembalikan.
+            if ($lockedTransaction->status === 'failed') {
+                $lockedTransaction->update([
+                    'payment_status' => 'paid',
+                    'refund_status' => 'pending',
+                    'refund_amount' => (int) $lockedTransaction->sell_price,
+                    'failure_reason' => 'Pembayaran diterima setelah pesanan kedaluwarsa, dana dikembalikan.',
+                ]);
+
+                return true;
             }
 
             $lockedTransaction->update([
                 'payment_status' => 'paid',
             ]);
+
+            return false;
         });
 
         $transaction->refresh();
+
+        if ($latePayment) {
+            Log::warning('Pembayaran masuk setelah pesanan gagal, refund diproses.', [
+                'transaction_id' => $transaction->id,
+                'ref_id' => $transaction->ref_id,
+            ]);
+
+            $transaction = $this->transactionService->refundLatePayment($transaction);
+        }
 
         if (
             in_array(

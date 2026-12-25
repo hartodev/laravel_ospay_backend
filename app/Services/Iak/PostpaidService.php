@@ -80,7 +80,8 @@ class PostpaidService extends Iak
         return $this->kirim([
             'commands' => 'checkstatus',
             'ref_id' => $refId,
-            'sign' => $this->sign($refId),
+            // Khusus cek status, dokumentasi IAK memakai md5(username + api_key + 'cs').
+            'sign' => $this->sign('cs'),
         ]);
     }
 }

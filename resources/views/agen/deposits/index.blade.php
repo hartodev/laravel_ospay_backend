@@ -17,7 +17,7 @@
             <span class="min-w-0 flex-1">
                 <span class="block font-semibold text-slate-900">Top up saldo</span>
                 <span class="block truncate font-mono text-xs text-slate-500">{{ $d->transaction_number }}</span>
-                <span class="block text-xs text-slate-400">{{ $d->created_at->format('d M Y H:i') }}</span>
+                <span class="block text-xs text-slate-400">{{ $d->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</span>
             </span>
             <span class="flex shrink-0 flex-col items-end gap-1.5">
                 <span class="font-bold text-slate-900">Rp {{ number_format($d->amount, 0, ',', '.') }}</span>

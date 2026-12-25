@@ -72,6 +72,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Jam yang DITAMPILKAN dan batas "hari ini" / "bulan ini". Penyimpanan tetap UTC.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Jakarta'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

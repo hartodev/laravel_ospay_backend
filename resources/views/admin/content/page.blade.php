@@ -44,7 +44,7 @@ Jangan bagikan kode verifikasi kepada siapa pun.</code>
         </label>
         <div class="flex items-center gap-3">
             @if ($page?->updated_at)
-                <span class="text-xs text-slate-400">Terakhir diubah {{ $page->updated_at->format('d M Y H:i') }}</span>
+                <span class="text-xs text-slate-400">Terakhir diubah {{ $page->updated_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</span>
             @endif
             <button class="btn-primary">Simpan</button>
         </div>

@@ -214,11 +214,7 @@ class WalletService
             ]);
         }
 
-        if (! $agent->isActive()) {
-            throw ValidationException::withMessages([
-                'user' => ['Akun agen tidak aktif.'],
-            ]);
-        }
+        // Agen nonaktif tetap dikreditkan: uangnya sudah masuk. Memakai saldo tetap ditolak di hold().
 
         return DB::transaction(function () use (
             $agent,

@@ -38,6 +38,9 @@ class AdminProductController extends Controller
             ->latest()
             ->paginate(30);
 
+        // Khusus superadmin: harga modal boleh terlihat.
+        $products->getCollection()->makeVisible('base_price');
+
         return response()->json($products);
     }
 
@@ -81,7 +84,7 @@ class AdminProductController extends Controller
 
         return response()->json([
             'message' => 'Produk berhasil diupdate.',
-            'product' => $product->fresh(),
+            'product' => $product->fresh()->makeVisible('base_price'),
             'warnings' => $warnings,
         ]);
     }

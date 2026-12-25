@@ -19,6 +19,8 @@ class DashboardController extends Controller
         $user = $request->user();
 
         if ($user->isSuperAdmin()) {
+            // Awal hari ini menurut WIB, diubah ke zona waktu penyimpanan.
+            $today = now(config('app.display_timezone', 'Asia/Jakarta'))->startOfDay()->setTimezone(config('app.timezone'));
             return view('dashboard.superadmin', [
                 'pendingAgents' => User::where('role', 'agen')->where('status', 'pending')->count(),
                 'activeAgents' => User::where('role', 'agen')->where('status', 'active')->count(),
@@ -31,8 +33,8 @@ class DashboardController extends Controller
                     ->whereIn('refund_status', ['pending', 'failed', 'processing'])->sum('refund_amount'),
                 'iakBalance' => \Illuminate\Support\Facades\Cache::get('iak.balance'),
                 'iakLow' => (int) config('iak.low_balance', 100000),
-                'trxToday' => Transactions::whereDate('created_at', today())->count(),
-                'trxSuccessToday' => Transactions::whereDate('created_at', today())
+                'trxToday' => Transactions::where('created_at', '>=', $today)->count(),
+                'trxSuccessToday' => Transactions::where('created_at', '>=', $today)
                     ->where('status', 'success')->count(),
             ]);
         }

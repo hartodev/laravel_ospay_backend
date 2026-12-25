@@ -37,7 +37,7 @@
             <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">@include('partials.badge', ['status' => $l->type])</div>
                 <div class="mt-1 truncate text-sm text-slate-600">{{ $l->description }}</div>
-                <div class="text-xs text-slate-400">{{ $l->created_at->format('d M Y H:i') }}</div>
+                <div class="text-xs text-slate-400">{{ $l->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</div>
             </div>
             <div class="shrink-0 text-right">
                 <div class="font-bold text-slate-900">Rp {{ number_format($l->amount, 0, ',', '.') }}</div>
@@ -57,7 +57,7 @@
         <tbody>
         @forelse ($ledger as $l)
             <tr>
-                <td class="whitespace-nowrap">{{ $l->created_at->format('d M Y H:i') }}</td>
+                <td class="whitespace-nowrap">{{ $l->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</td>
                 <td>@include('partials.badge', ['status' => $l->type])</td>
                 <td class="text-right">Rp {{ number_format($l->amount, 0, ',', '.') }}</td>
                 <td class="text-right">{{ number_format($l->balance_before, 0, ',', '.') }}</td>

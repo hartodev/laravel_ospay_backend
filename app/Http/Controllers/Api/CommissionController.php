@@ -27,7 +27,7 @@ class CommissionController extends Controller
         return response()->json(['data' => [
             'total' => (int) (clone $all)->sum('amount'),
             'this_month' => (int) (clone $all)
-                ->where('created_at', '>=', now()->startOfMonth())
+                ->where('created_at', '>=', now(config('app.display_timezone', 'Asia/Jakarta'))->startOfMonth()->setTimezone(config('app.timezone')))
                 ->sum('amount'),
             'pending' => (int) (clone $all)->where('status', 'pending')->sum('amount'),
             'settled' => (int) (clone $all)->where('status', 'paid')->sum('amount'),

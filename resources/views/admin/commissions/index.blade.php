@@ -129,7 +129,7 @@
         <tbody>
         @forelse ($pendingCommissions as $c)
             <tr>
-                <td class="whitespace-nowrap">{{ $c->created_at->format('d M Y H:i') }}</td>
+                <td class="whitespace-nowrap">{{ $c->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</td>
                 <td>{{ $c->agent?->name ?? '-' }}</td>
                 <td>{{ $c->transaction?->product?->name ?? '-' }}</td>
                 <td class="text-right font-semibold">Rp {{ number_format($c->amount, 0, ',', '.') }}</td>

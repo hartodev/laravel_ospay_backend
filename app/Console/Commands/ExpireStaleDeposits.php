@@ -33,7 +33,14 @@ class ExpireStaleDeposits extends Command
 
         foreach ($deposits as $deposit) {
             // Jangan expire-kan deposit yang ternyata sudah dibayar tapi callback-nya hilang.
-            $deposit = $depositService->syncWithMidtrans($deposit);
+            // Satu deposit bermasalah tidak boleh menghentikan yang lain.
+            try {
+                $deposit = $depositService->syncWithMidtrans($deposit);
+            } catch (\Throwable $e) {
+                report($e);
+
+                continue;
+            }
 
             if ($deposit->status !== 'pending') {
                 $this->line("Deposit #{$deposit->id} ({$deposit->transaction_number}) status Midtrans: {$deposit->status}.");

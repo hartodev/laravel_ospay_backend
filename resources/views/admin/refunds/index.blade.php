@@ -61,7 +61,7 @@
         <tbody>
         @forelse ($rows as $t)
             <tr>
-                <td class="whitespace-nowrap">{{ $t->created_at->format('d M Y H:i') }}</td>
+                <td class="whitespace-nowrap">{{ $t->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</td>
                 <td>
                     <div class="font-medium">{{ $t->product?->name ?? '-' }}</div>
                     <div class="text-xs text-slate-400">{{ $t->ref_id }} &middot; {{ $t->customer_id }}</div>
@@ -71,7 +71,7 @@
                 <td>
                     @include('partials.badge', ['status' => $t->refund_status])
                     @if ($t->refund_status === 'refunded' && $t->refunded_at)
-                        <div class="text-xs text-slate-400 mt-1">{{ $t->refunded_at->format('d M Y H:i') }}</div>
+                        <div class="text-xs text-slate-400 mt-1">{{ $t->refunded_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</div>
                     @endif
                 </td>
                 <td class="text-xs text-slate-600 max-w-xs">

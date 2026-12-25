@@ -7,7 +7,7 @@
 @php $iakRendah = (int) $iakBalance['balance'] < ($iakLow ?? 100000); @endphp
 <div class="mb-4 rounded-xl border px-4 py-3 text-sm {{ $iakRendah ? 'border-red-300 bg-red-50 text-red-900' : 'border-slate-200 bg-white text-slate-600' }}">
     Saldo deposit IAK: <b>Rp {{ number_format((int) $iakBalance['balance'], 0, ',', '.') }}</b>
-    <span class="text-xs opacity-70">(dicek {{ \Carbon\Carbon::parse($iakBalance['checked_at'])->timezone(config('app.timezone'))->format('d M H:i') }}, dipakai bersama aplikasi lain)</span>
+    <span class="text-xs opacity-70">(dicek {{ \Carbon\Carbon::parse($iakBalance['checked_at'])->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M H:i') }}, dipakai bersama aplikasi lain)</span>
     @if ($iakRendah) &mdash; <b>hampir habis, segera isi saldo IAK.</b> @endif
 </div>
 @endif

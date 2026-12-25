@@ -28,7 +28,7 @@
                 <td>{{ $a->email }}<div class="text-xs text-slate-400">{{ $a->phone }}</div></td>
                 <td>@include('partials.badge', ['status' => $a->status])</td>
                 <td class="text-right">{{ $a->wallet ? 'Rp ' . number_format($a->wallet->balance, 0, ',', '.') : '-' }}</td>
-                <td class="whitespace-nowrap">{{ $a->created_at->format('d M Y') }}</td>
+                <td class="whitespace-nowrap">{{ $a->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y') }}</td>
                 <td>
                     <div class="flex gap-2">
                         @if ($a->isPending())

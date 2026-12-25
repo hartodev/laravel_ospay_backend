@@ -497,11 +497,12 @@ class AuthController extends Controller
             ]);
         }
 
-        $user->update([
+        $user->forceFill([
             'password' => Hash::make(
                 $data['password']
             ),
-        ]);
+            'remember_token' => \Illuminate\Support\Str::random(60),
+        ])->save();
 
         /*
          * Semua token lama dicabut.

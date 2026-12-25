@@ -21,7 +21,7 @@
         <tbody>
         @forelse ($commissions as $c)
             <tr>
-                <td class="whitespace-nowrap">{{ $c->created_at->format('d M Y H:i') }}</td>
+                <td class="whitespace-nowrap">{{ $c->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</td>
                 <td class="font-mono text-xs">{{ $c->transaction?->ref_id }}</td>
                 <td>{{ $c->transaction?->product?->name }}</td>
                 <td class="text-right">Rp {{ number_format($c->amount, 0, ',', '.') }}</td>

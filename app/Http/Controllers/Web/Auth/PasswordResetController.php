@@ -87,7 +87,11 @@ class PasswordResetController extends Controller
         $status = Password::broker()->reset(
             $data,
             function (User $user, string $password) {
-                $user->forceFill(['password' => Hash::make($password)])->save();
+                // remember_token baru: "ingat saya" di browser lain ikut hangus.
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                    'remember_token' => \Illuminate\Support\Str::random(60),
+                ])->save();
                 // Semua perangkat harus masuk ulang dengan password baru.
                 $user->tokens()->delete();
                 event(new PasswordReset($user));

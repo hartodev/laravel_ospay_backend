@@ -22,7 +22,7 @@
             ['Produk', $transaction->product?->name . ' (' . $transaction->product?->product_code . ')', false],
             ['Total Bayar', 'Rp ' . number_format($transaction->sell_price, 0, ',', '.'), false],
             ['Metode bayar', $transaction->payment_method === 'wallet' ? 'Wallet' : 'QRIS (Midtrans)', false],
-            ['Waktu', $transaction->created_at->format('d M Y H:i'), false],
+            ['Waktu', $transaction->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i'), false],
         ];
     @endphp
 

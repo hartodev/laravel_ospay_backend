@@ -60,7 +60,7 @@ class AdminRefundController extends Controller
             'failedCount' => Transactions::where('payment_method', 'midtrans')->where('refund_status', 'failed')->count(),
             'refundedMonth' => (int) Transactions::where('payment_method', 'midtrans')
                 ->where('refund_status', 'refunded')
-                ->where('refunded_at', '>=', now()->startOfMonth())
+                ->where('refunded_at', '>=', now(config('app.display_timezone', 'Asia/Jakarta'))->startOfMonth()->setTimezone(config('app.timezone')))
                 ->sum('refund_amount'),
         ]);
     }

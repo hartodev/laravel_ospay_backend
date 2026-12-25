@@ -23,6 +23,12 @@ class Kernel extends ConsoleKernel
         ImportPriceList::class,
     ];
 
+    /** Jam jadwal di bawah memakai WIB, bukan UTC. */
+    protected function scheduleTimezone(): string
+    {
+        return config('app.display_timezone', 'Asia/Jakarta');
+    }
+
     protected function schedule(Schedule $schedule): void
     {
         $schedule->command(CheckPendingTransactions::class)->everyFiveMinutes()->withoutOverlapping();
@@ -30,6 +36,8 @@ class Kernel extends ConsoleKernel
         $schedule->command(AlertStuckRefunds::class)->hourly()->withoutOverlapping();
         $schedule->command(CheckIakBalance::class)->everyThirtyMinutes()->withoutOverlapping();
         $schedule->command(ExpireStaleDeposits::class)->hourly()->withoutOverlapping();
+        // Backup database setiap hari ke storage/app/cadangan.
+        $schedule->command('ospay:backup')->dailyAt('02:00')->withoutOverlapping();
         // Sinkron harian hanya bila IAK_PRODUCTION=true; daftar harga sandbox tidak boleh menimpa harga nyata.
         $schedule->command(SyncPriceList::class)->dailyAt('03:00')->withoutOverlapping()->when(fn () => (bool) config('iak.is_production'));
         // Setelah sinkron harga modal: produk baru / modal naik otomatis dapat harga jual yang masih beruntung.

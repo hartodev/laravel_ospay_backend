@@ -16,7 +16,7 @@
                 <td>{{ $s->email }}</td>
                 <td>{{ $s->phone ?: '-' }}</td>
                 <td>@include('partials.badge', ['status' => $s->status])</td>
-                <td>{{ $s->created_at->format('d M Y') }}</td>
+                <td>{{ $s->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y') }}</td>
             </tr>
         @empty
             <tr><td colspan="5" class="empty">Belum ada sub-user.</td></tr>

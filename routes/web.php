@@ -158,7 +158,7 @@ if (! Tenancy::isPathMode()) {
 | AUTHENTICATED (semua role aktif)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['tenant', 'auth:sanctum', 'tenant.member', WebCheckRole::class.':superadmin,agen,user'])->group(function () {
+Route::middleware(['tenant', 'auth:sanctum', \Laravel\Sanctum\Http\Middleware\AuthenticateSession::class, 'tenant.member', WebCheckRole::class.':superadmin,agen,user'])->group(function () {
 
     Route::post('/logout', [TenantAuthController::class, 'logout'])->name('logout');
 
@@ -182,7 +182,7 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.member', WebCheckRole::clas
 
         Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
         Route::get('/transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
-        Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
+        Route::post('/transactions', [TransactionController::class, 'store'])->middleware('throttle:20,1,beli')->name('transactions.store');
         Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
         Route::post('/transactions/{transaction}/refresh', [TransactionController::class, 'refresh'])->name('transactions.refresh');
     });
@@ -197,7 +197,7 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.member', WebCheckRole::clas
 
         Route::get('/deposits', [DepositController::class, 'index'])->name('deposits.index');
         Route::get('/deposits/create', [DepositController::class, 'create'])->name('deposits.create');
-        Route::post('/deposits', [DepositController::class, 'store'])->name('deposits.store');
+        Route::post('/deposits', [DepositController::class, 'store'])->middleware('throttle:10,1,topup')->name('deposits.store');
         Route::get('/deposits/{deposit}', [DepositController::class, 'show'])->name('deposits.show');
 
         Route::get('/sub-users', [AgentController::class, 'subUsers'])->name('sub-users.index');

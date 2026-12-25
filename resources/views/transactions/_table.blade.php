@@ -14,7 +14,7 @@
             <span class="min-w-0 flex-1">
                 <span class="block truncate font-semibold text-slate-900">{{ $t->product?->name }}</span>
                 <span class="block truncate text-sm text-slate-500">{{ $t->customer_id }}</span>
-                <span class="block truncate text-xs text-slate-400">{{ $t->created_at->format('d M Y H:i') }} &middot; {{ $t->payment_method === 'wallet' ? 'Wallet' : 'QRIS' }}</span>
+                <span class="block truncate text-xs text-slate-400">{{ $t->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }} &middot; {{ $t->payment_method === 'wallet' ? 'Wallet' : 'QRIS' }}</span>
             </span>
             <span class="flex shrink-0 flex-col items-end gap-1.5">
                 <span class="font-bold text-slate-900">Rp {{ number_format($t->sell_price, 0, ',', '.') }}</span>
