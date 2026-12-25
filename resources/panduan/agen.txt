@@ -1,0 +1,130 @@
+# Panduan Agen
+Cara membuka toko, mengisi saldo, berjualan, dan menerima komisi.
+
+## Daftar jadi agen
+
+1. Di halaman masuk, pilih Daftar toko di website, atau Daftar sebagai Agen di aplikasi.
+2. Isi nama toko, kode toko, dan data Anda. Kode toko menjadi alamat toko: 3 sampai 30 karakter, berisi huruf kecil, angka, dan tanda minus.
+3. Tunggu persetujuan admin. Sebelum disetujui, akun belum bisa dipakai bertransaksi.
+
+## Membuat PIN transaksi
+
+PIN 6 angka diminta setiap kali saldo dipakai.
+
+1. Buka PIN Transaksi. Di aplikasi menunya ada di Akun.
+2. Isi PIN baru dua kali, lalu password akun.
+3. Tekan Simpan PIN.
+
+Salah 5 kali, PIN terkunci 15 menit.
+
+Kalau lupa PIN, tekan Lupa PIN atau Kirim kode. Kode dikirim ke email akun Anda.
+
+## Topup lewat QRIS
+
+1. Pilih Topup, lalu pilih atau isi nominal.
+2. Pilih QRIS, lalu lanjutkan.
+3. Scan kode QR dengan aplikasi bank atau e-wallet, lalu bayar.
+
+Saldo bertambah sendiri setelah pembayaran diterima.
+
+## Topup lewat Virtual Account
+
+1. Pilih Topup, lalu pilih atau isi nominal.
+2. Pilih bank yang tampil. Biayanya tertulis di samping nama bank.
+3. Lanjutkan. Salin nomor Virtual Account dan total bayarnya.
+4. Bayar lewat ATM, aplikasi bank, atau internet banking, sebelum batas waktu yang tertulis.
+
+Bayar persis sama dengan total bayar, sampai angka terakhir. Biaya ditambahkan di luar nominal, jadi saldo yang masuk tetap sebesar nominal topup.
+
+Bank yang tampil bisa berubah, sesuai yang dibuka admin.
+
+## Cara bayar tiap bank
+
+BRI:
+1. Di BRImo, pilih BRIVA. Di ATM, pilih Transaksi Lain, Pembayaran, Lainnya, lalu BRIVA.
+2. Masukkan nomor Virtual Account.
+3. Pastikan totalnya sama, lalu bayar.
+
+BNI:
+1. Di aplikasi BNI, pilih Transfer. Di ATM, pilih Menu Lain, lalu Transfer.
+2. Pilih Virtual Account Billing, lalu masukkan nomornya.
+3. Pastikan totalnya sama, lalu bayar.
+
+Mandiri, hanya dari rekening Mandiri:
+1. Di Livin, pilih Bayar, lalu cari kode biller. Di ATM, pilih Bayar/Beli, Lainnya, lalu Multi Payment.
+2. Masukkan kode biller, lalu kode bayar.
+3. Pastikan totalnya sama, lalu bayar.
+
+CIMB Niaga:
+1. Di OCTO Mobile atau ATM, pilih Transfer ke rekening CIMB Niaga atau Virtual Account.
+2. Masukkan nomor Virtual Account.
+3. Pastikan totalnya sama, lalu bayar.
+
+Dari bank lain ke BRI, BNI, atau CIMB Niaga: pilih transfer antarbank, pilih bank tujuannya, lalu masukkan nomor Virtual Account sebagai nomor rekening.
+
+Nama menu di aplikasi bank bisa sedikit berbeda. Langkah yang sama juga tampil di halaman topup.
+
+## Menjual produk
+
+1. Pilih produk dan isi nomor pelanggan.
+2. Periksa nomor dan harganya. Harga yang tampil adalah harga agen.
+3. Masukkan PIN, lalu beli.
+
+Terima uang dari pelanggan sebelum menekan beli. Transaksi yang berhasil tidak bisa dibatalkan.
+
+## Arti saldo ditahan
+
+Saat Anda membeli, uangnya ditahan dulu, belum dipotong.
+
+Kalau berhasil, saldo dipotong. Kalau gagal, saldo kembali utuh. Selama statusnya masih diproses, jumlah itu tampil sebagai Saldo ditahan.
+
+Jangan mengulang pembelian ke nomor yang sama sebelum statusnya jelas.
+
+## Membayar tagihan pelanggan
+
+1. Pilih Bayar Tagihan, atau Tagihan di aplikasi.
+2. Pilih layanan, isi nomor pelanggan, lalu tekan Cek tagihan.
+3. Cocokkan nama pelanggan dan total bayar.
+4. Masukkan PIN, lalu bayar.
+
+Hasil cek berlaku beberapa menit saja. Kalau kedaluwarsa, cek lagi.
+
+## Struk untuk pelanggan
+
+1. Buka Detail Transaksi yang berhasil, lalu pilih Struk.
+2. Isi harga jual ke pelanggan, lalu simpan.
+3. Cetak, atau kirim ke WhatsApp.
+
+Harga beli Anda tidak pernah tampil di struk. Selama harga jual belum diisi, struk tidak memuat total.
+
+## Menambah pelanggan toko
+
+Cara pertama, bagikan link. Di Dashboard website, tekan Salin link daftar pelanggan. Di aplikasi, buka Pelanggan Saya lalu Salin kode, dan minta pelanggan memasukkan kode itu saat mendaftar.
+
+Cara kedua, daftarkan sendiri. Buka Sub-user di website atau Pelanggan Saya di aplikasi, lalu tambah pelanggan. Minta pelanggan mengganti passwordnya setelah masuk.
+
+## Komisi
+
+Komisi muncul saat pelanggan toko membeli lewat QRIS dan transaksinya berhasil. Besarnya mengikuti aturan admin, dan ada produk yang tidak memberi komisi.
+
+Pending atau Menunggu: komisi sudah tercatat, belum dicairkan.
+
+Setelah dicairkan admin, komisi masuk ke saldo dan bisa dipakai bertransaksi.
+
+Penjualan dari saldo Anda sendiri tidak menghasilkan komisi. Untung Anda adalah selisih harga jual dengan harga agen.
+
+## Memeriksa mutasi saldo
+
+Buka Wallet di website untuk melihat setiap saldo masuk dan keluar, lengkap dengan saldo sebelum dan sesudahnya. Kalau ada yang tidak cocok, catat waktunya dan hubungi admin.
+
+## Mengirim komplain
+
+1. Buka Detail Transaksi yang bermasalah.
+2. Tekan Ada masalah, pilih jenisnya, lalu ceritakan.
+3. Lihat balasannya di menu Komplain.
+
+Untuk topup yang sudah dibayar tetapi belum masuk, hubungi admin dengan nomor transaksi topup dan bukti bayar.
+
+## Menutup akun agen
+
+Akun agen bisa dihapus dari Profil setelah saldo habis, komisi sudah dicairkan, dan tidak ada transaksi atau topup yang berjalan. Toko ikut ditutup. Pelanggan toko tetap bisa masuk sebagai pelanggan umum.

@@ -216,7 +216,7 @@
 
 <footer class="border-t border-slate-200 py-8 text-sm text-slate-500">
     <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 sm:flex-row">
-        <span>&copy; {{ date('Y') }} {{ $app }}. Semua hak dilindungi.</span>
+        <span>&copy; {{ date('Y') }} {{ $app }}. Semua hak dilindungi. <a href="{{ route('guide.index') }}" class="underline">Panduan</a></span>
         <span>Pulsa · Paket data · Token PLN · Game &amp; PPOB</span>
     </div>
 </footer>

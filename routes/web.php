@@ -84,6 +84,10 @@ Route::domain($mainDomain)->group(function () {
     // Alamat hapus akun untuk formulir Google Play.
     Route::view('/hapus-akun', 'guest.delete-account')->name('account.delete-info');
 
+    Route::get('/panduan', [\App\Http\Controllers\Web\GuideController::class, 'index'])->name('guide.index');
+    Route::get('/panduan/{slug}', [\App\Http\Controllers\Web\GuideController::class, 'show'])
+        ->where('slug', '[a-z\-]+')->name('guide.show');
+
     Route::get('/lacak', [GuestCheckoutController::class, 'track'])->name('guest.track');
     Route::post('/lacak', [GuestCheckoutController::class, 'lookup'])->middleware('throttle:20,1')->name('guest.lookup');
     Route::get('/lacak/{code}', [GuestCheckoutController::class, 'status'])
@@ -323,6 +327,7 @@ Route::middleware(['tenant', 'auth:sanctum', \Laravel\Sanctum\Http\Middleware\Au
             Route::delete('/faq/{faq}', [   AdminContentController::class, 'destroyFaq'])->name('faqs.destroy');
             Route::get('/halaman/{slug}', [AdminContentController::class, 'page'])->name('page');
             Route::put('/halaman/{slug}', [AdminContentController::class, 'updatePage'])->name('page.update');
+            Route::delete('/halaman/{slug}', [AdminContentController::class, 'resetGuide'])->name('guide.reset');
             Route::get('/tentang', [AdminContentController::class, 'appInfo'])->name('app-info');
             Route::put('/tentang', [AdminContentController::class, 'updateAppInfo'])->name('app-info.update');
 

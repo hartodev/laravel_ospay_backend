@@ -1,0 +1,116 @@
+# Panduan Pelanggan
+Cara daftar, membeli produk, membayar tagihan, dan mengurus pesanan yang bermasalah.
+
+## Daftar akun
+
+1. Tekan Daftar di website atau aplikasi.
+2. Isi nama, email, dan password minimal 8 karakter. Nomor HP boleh dikosongkan.
+3. Tekan Daftar.
+
+Kalau Anda pelanggan sebuah toko, daftar lewat link dari agen, atau masukkan kode tokonya di aplikasi. Akun Anda otomatis terhubung dengan toko itu.
+
+Pakai email yang aktif, karena tautan lupa password dikirim ke sana.
+
+## Masuk dan lupa password
+
+Masuk dengan email dan password.
+
+Kalau lupa password:
+1. Tekan Lupa password.
+2. Isi email akun Anda, lalu tekan Kirim tautan.
+3. Buka email dari OSPay, lalu buat password baru. Periksa juga folder spam.
+
+Untuk mengganti password, buka Profil di website, atau Akun lalu Ganti Password di aplikasi.
+
+## Beli pulsa dan paket data
+
+1. Pilih Pulsa atau Paket Data.
+2. Isi nomor HP. Produk disaring sesuai operator.
+3. Pilih produk, lalu periksa nomor dan harganya.
+4. Lanjutkan ke pembayaran dan bayar QRIS.
+
+Nomor yang sudah pindah operator mungkin tidak terbaca benar. Pilih operatornya sendiri.
+
+## Beli token PLN
+
+1. Pilih Token PLN.
+2. Isi nomor meter (11 digit) atau ID pelanggan (12 digit).
+3. Di aplikasi, tekan Cek dan pastikan nama pemiliknya benar.
+4. Pilih nominal, lalu bayar QRIS.
+5. Setelah berhasil, buka Detail Transaksi. Nomor token ada di Serial Number.
+
+Masukkan 20 angka token ke meteran, lalu tekan Enter.
+
+## Beli game, voucher, e-toll, dan lainnya
+
+1. Pilih jenis layanannya di Semua Layanan.
+2. Pilih produk.
+3. Isi tujuan yang diminta: ID pemain untuk game, atau nomor kartu untuk e-toll.
+4. Bayar QRIS.
+
+Untuk game yang memakai Zone atau Server, isi juga angka itu. Kode voucher tampil di Serial Number.
+
+## Bayar tagihan
+
+1. Pilih Bayar Tagihan, atau Tagihan di aplikasi.
+2. Pilih kelompok dan layanannya, misalnya PLN, PDAM, BPJS, internet, atau cicilan.
+3. Isi nomor pelanggan. Untuk BPJS isi jumlah bulan, untuk PBB isi tahun pajak.
+4. Tekan Cek tagihan. Periksa nama dan total bayar.
+5. Lanjutkan ke pembayaran dan bayar QRIS.
+
+Hasil cek hanya berlaku beberapa menit. Kalau kedaluwarsa, cek sekali lagi.
+
+## Membayar QRIS
+
+Dari HP lain, buka aplikasi bank atau e-wallet, lalu scan kode QR di layar.
+
+Dari HP yang sama:
+1. Ambil tangkapan layar kode QR.
+2. Buka aplikasi bank atau e-wallet, pilih scan QRIS, lalu ambil gambar dari galeri.
+3. Pastikan nominalnya sama, lalu bayar.
+
+Halaman berubah sendiri setelah pembayaran diterima. Jangan membayar kode QR yang sudah kedaluwarsa. Buat pesanan baru.
+
+## Arti status
+
+Pending atau Diproses: menunggu pembayaran, atau sedang dikerjakan penyedia.
+
+Success atau Berhasil: produk sudah dikirim. Token, kode, atau bukti ada di Serial Number.
+
+Failed atau Gagal: pesanan tidak jadi. Kalau sudah dibayar, uang dikembalikan.
+
+Expired atau Kedaluwarsa: tidak dibayar sampai batas waktu.
+
+Kalau statusnya belum berubah, tekan Cek status sekarang di website, atau tunggu di halaman Detail Transaksi. Jangan membeli ulang sebelum statusnya jelas, supaya tidak terkirim dua kali.
+
+## Pengembalian dana
+
+Uang pesanan QRIS yang gagal dikembalikan lewat Midtrans ke cara bayar semula. Statusnya tampil sebagai Refund di Detail Transaksi.
+
+Kalau pengembalian otomatis ditolak, admin mengurusnya satu per satu. Kirim komplain dari transaksi itu supaya bisa dihubungi.
+
+## Nomor favorit
+
+Simpan nomor yang sering dipakai lewat menu Nomor Favorit, atau dari Detail Transaksi. Saat membeli, tekan namanya dan nomornya terisi sendiri.
+
+## Struk
+
+1. Buka Detail Transaksi yang sudah berhasil.
+2. Pilih Struk.
+3. Cetak, atau kirim ke WhatsApp. Di aplikasi, struk juga bisa disimpan sebagai gambar.
+
+## Mengirim komplain
+
+1. Buka Riwayat, lalu pilih transaksinya.
+2. Tekan Ada masalah.
+3. Pilih jenis masalah, ceritakan, lalu kirim.
+
+Balasan admin ada di menu Komplain. Di aplikasi, notifikasi juga masuk ke HP.
+
+## Menghapus akun
+
+1. Buka Profil di website, atau Akun di aplikasi.
+2. Pilih Hapus akun.
+3. Masukkan password dan setujui.
+
+Akun belum bisa dihapus selama ada transaksi atau pengembalian dana yang berjalan. Akun yang sudah dihapus tidak bisa dikembalikan.

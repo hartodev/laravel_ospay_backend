@@ -42,6 +42,8 @@ class AdminLog extends Model
         'admin.admins.store' => 'Menambah admin',
         'admin.admins.update' => 'Mengubah hak admin',
         'admin.settings.update' => 'Mengubah pengaturan',
+        'admin.content.page.update' => 'Mengubah halaman atau panduan',
+        'admin.content.guide.reset' => 'Mengembalikan panduan bawaan',
         'admin.announcements.store' => 'Mengirim pengumuman',
         'admin.announcements.destroy' => 'Menghapus pengumuman',
         'admin.recon.run' => 'Menjalankan rekonsiliasi',

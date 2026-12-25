@@ -40,7 +40,7 @@ Jangan bagikan kode verifikasi kepada siapa pun.</code>
     <div class="flex flex-wrap items-center justify-between gap-3">
         <label class="flex items-center gap-2 text-sm">
             <input type="hidden" name="is_active" value="0">
-            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $page->is_active ?? true))> Tampilkan di aplikasi
+            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $page->is_active ?? true))> {{ $guide ? 'Tampilkan panduan ini' : 'Tampilkan di aplikasi' }}
         </label>
         <div class="flex items-center gap-3">
             @if ($page?->updated_at)
@@ -50,4 +50,18 @@ Jangan bagikan kode verifikasi kepada siapa pun.</code>
         </div>
     </div>
 </form>
+
+@if ($guide)
+    <div class="mt-4 flex flex-wrap items-center gap-4 text-sm">
+        <a href="{{ route('guide.show', $slug) }}" target="_blank" class="link">Lihat halamannya</a>
+        @if ($edited)
+            <form method="POST" action="{{ route('admin.content.guide.reset', $slug) }}" onsubmit="return confirm('Hasil edit dibuang dan diganti isi bawaan. Lanjutkan?')">
+                @csrf @method('DELETE')
+                <button class="text-red-700 underline">Kembalikan ke isi bawaan</button>
+            </form>
+        @else
+            <span class="text-slate-500">Memakai isi bawaan. Setelah disimpan, isi yang dipakai adalah isi Anda.</span>
+        @endif
+    </div>
+@endif
 @endsection

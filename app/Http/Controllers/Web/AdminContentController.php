@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
 use App\Models\ContentPage;
 use App\Models\Faq;
+use App\Support\Guides;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -37,14 +38,21 @@ class AdminContentController extends Controller
 
     private const HIGHLIGHT_ROWS = 6;
 
+    /** @return array<string, string> slug => nama, termasuk panduan */
+    private static function pages(): array
+    {
+        return self::PAGES + Guides::names();
+    }
+
     // ------------------------------------------------------------ ringkasan
     public function index(): View
     {
         return view('admin.content.index', [
             'faqTotal' => Faq::query()->count(),
             'faqActive' => Faq::query()->where('is_active', true)->count(),
-            'pages' => ContentPage::query()->whereIn('slug', array_keys(self::PAGES))->get()->keyBy('slug'),
+            'pages' => ContentPage::query()->whereIn('slug', array_keys(self::pages()))->get()->keyBy('slug'),
             'pageNames' => self::PAGES,
+            'guideNames' => Guides::names(),
             'info' => AppSetting::getValue('app.info'),
         ]);
     }
@@ -84,21 +92,24 @@ class AdminContentController extends Controller
     // ------------------------------------------- Kebijakan Privasi & Syarat
     public function page(string $slug): View
     {
-        abort_unless(isset(self::PAGES[$slug]), 404);
+        abort_unless(isset(self::pages()[$slug]), 404);
 
         $page = ContentPage::query()->where('slug', $slug)->first();
+        $guide = isset(Guides::ALL[$slug]);
 
         return view('admin.content.page', [
             'slug' => $slug,
-            'pageName' => self::PAGES[$slug],
-            'page' => $page,
+            'pageName' => self::pages()[$slug],
+            'guide' => $guide,
+            'edited' => $guide && $page !== null,
+            'page' => $page ??= $guide ? Guides::original($slug) : null,
             'sectionsText' => $this->sectionsToText($page?->sections ?? []),
         ]);
     }
 
     public function updatePage(Request $request, string $slug): RedirectResponse
     {
-        abort_unless(isset(self::PAGES[$slug]), 404);
+        abort_unless(isset(self::pages()[$slug]), 404);
 
         $data = $request->validate([
             'title' => 'required|string|max:150',
@@ -116,7 +127,16 @@ class AdminContentController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        return redirect()->route('admin.content.page', $slug)->with('success', self::PAGES[$slug].' disimpan.');
+        return redirect()->route('admin.content.page', $slug)->with('success', self::pages()[$slug].' disimpan.');
+    }
+
+    /** Buang hasil edit, pakai lagi isi bawaan panduan. */
+    public function resetGuide(string $slug): RedirectResponse
+    {
+        abort_unless(isset(Guides::ALL[$slug]), 404);
+        ContentPage::query()->where('slug', $slug)->delete();
+
+        return redirect()->route('admin.content.page', $slug)->with('success', 'Panduan kembali ke isi bawaan.');
     }
 
     // ------------------------------------------------------ Tentang Aplikasi

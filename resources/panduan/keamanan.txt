@@ -1,0 +1,54 @@
+# Keamanan dan Bantuan
+Cara menjaga akun, mengenali penipuan, dan menghubungi bantuan.
+
+## Menjaga akun
+
+Pakai password yang tidak dipakai di aplikasi lain, minimal 8 karakter.
+
+Jangan memakai tanggal lahir atau angka berurutan untuk PIN.
+
+Keluar dari akun setelah memakai HP atau komputer orang lain.
+
+Kunci layar HP Anda, terutama kalau Anda agen dan menyimpan saldo.
+
+## Yang tidak pernah diminta OSPay
+
+Password, PIN, kode dari email, dan kode verifikasi tidak pernah diminta lewat telepon, WhatsApp, atau komplain.
+
+Admin juga tidak pernah meminta Anda memasang aplikasi lain atau membagikan layar HP.
+
+## Ciri penipuan
+
+Ada yang mengaku admin dan meminta PIN atau password.
+
+Ada tawaran saldo gratis atau hadiah, tetapi Anda harus transfer dulu.
+
+Topup diminta lewat transfer ke rekening pribadi. Topup hanya lewat QRIS atau Virtual Account yang dibuat di halaman Topup.
+
+Ada bukti transfer dari pembeli, tetapi uangnya belum masuk ke rekening atau e-wallet Anda. Periksa mutasi rekening sendiri, jangan hanya melihat gambarnya.
+
+Alamat website mirip, tetapi ejaannya berbeda.
+
+## Kalau akun dipakai orang lain
+
+1. Ganti password sekarang juga. Setelah diganti, semua perangkat harus masuk ulang.
+2. Agen: ganti juga PIN Transaksi.
+3. Ganti password email Anda kalau sama.
+4. Periksa riwayat transaksi dan saldo.
+5. Hubungi admin dan minta akunnya dihentikan sementara.
+
+Kalau sudah terlanjur transfer ke penipu, segera hubungi bank atau e-wallet Anda.
+
+## Menghubungi bantuan
+
+Untuk masalah satu transaksi, kirim komplain dari Detail Transaksi. Admin langsung melihat datanya.
+
+Untuk masalah lain, hubungi kontak di Pusat Bantuan pada aplikasi, atau di bagian bawah halaman Panduan pada website.
+
+Siapkan data ini supaya cepat selesai:
+1. Ref ID atau kode transaksi yang diawali TRX-, atau nomor topup.
+2. Nomor tujuan.
+3. Waktu transaksi.
+4. Bukti bayar. Tutupi nomor rekening dan saldo Anda.
+
+Jangan pernah mengirim password atau PIN.

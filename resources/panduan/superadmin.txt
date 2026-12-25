@@ -1,0 +1,136 @@
+# Panduan Superadmin
+Pekerjaan harian dan pengaturan OSPay. Halaman ini hanya bisa dibuka admin. Menu yang tampil mengikuti hak masing-masing admin.
+
+## Pemeriksaan harian
+
+1. Buka Dashboard. Selesaikan semua peringatan merah dan kuning.
+2. Periksa saldo deposit IAK. Kalau hampir habis, isi di IAK.
+3. Buka Antrean Refund dan Komplain. Angka di samping menu adalah jumlah yang menunggu.
+4. Buka Transaksi, pilih Dibayar, belum selesai.
+5. Buka Rekonsiliasi. Pastikan Perlu dicek kosong.
+
+## Menyetujui agen
+
+1. Buka Agen, lalu pilih Pending.
+2. Hubungi nomor HP pendaftar untuk memastikan orangnya.
+3. Tekan Setujui atau Tolak.
+
+Nonaktifkan dipakai untuk menghentikan agen sementara. Tekan Aktifkan untuk membukanya lagi.
+
+Tekan nama agen untuk melihat saldo, mutasi, transaksi, dan pelanggan tokonya.
+
+## Koreksi saldo dan PIN agen
+
+Koreksi saldo ada di detail agen. Pilih tambah atau kurangi, isi nominal dan alasannya. Alasan itu terlihat oleh agen dan tercatat di Log Aktivitas.
+
+Pakai koreksi hanya kalau ada buktinya, misalnya topup yang dibayar tetapi tidak masuk setelah dicek ulang.
+
+Hapus PIN dipakai kalau agen lupa PIN dan tidak bisa membuka emailnya. Pastikan dulu yang meminta memang pemilik akun, misalnya dengan menelepon nomor HP yang terdaftar.
+
+## Topup agen yang belum masuk
+
+1. Buka Deposit Agen, lalu cari nomor transaksinya.
+2. Tekan Cek ulang. OSPay menanyakan statusnya ke Midtrans.
+3. Kalau tetap belum berhasil, cocokkan dengan dashboard Midtrans.
+
+Jangan menambah saldo lewat koreksi sebelum memastikan uangnya benar-benar masuk di Midtrans.
+
+## Harga produk
+
+Harga modal disinkronkan otomatis setiap hari. Untuk memperbarui sekarang, buka Produk & Harga lalu tekan Sync sekarang.
+
+Import dari file pricelist dipakai untuk menambah daftar layanan tagihan.
+
+Untuk satu produk, isi harga user, agen, dan tamu di tabelnya, lalu Simpan. Harga tamu yang kosong berarti produk itu tidak dijual ke tamu.
+
+Untuk banyak produk sekaligus:
+1. Buka Margin massal.
+2. Pilih jenis dan operator, lalu isi untungnya.
+3. Tekan Lihat pratinjau dan periksa contohnya.
+4. Tekan Simpan harga.
+
+Kalau keliru, tekan Urungkan di daftar perubahan massal. Semua perubahan harga ada di Riwayat harga.
+
+## Komisi
+
+1. Buka Aturan Komisi.
+2. Kosongkan kode produk untuk aturan umum, atau isi untuk satu produk.
+3. Pilih nominal atau persen, lalu Simpan.
+
+Periksa kolom Sisa untung OSPay. Angka minus berarti produk itu rugi.
+
+Komisi menunggu pencairan ada di bagian bawah. Tekan Cairkan, dan nominalnya masuk ke saldo agen.
+
+## Refund
+
+Uang pembeli QRIS yang transaksinya gagal dikembalikan otomatis dan dicoba ulang setiap 15 menit.
+
+Kalau masih tertahan di Antrean Refund:
+1. Tekan Coba lagi.
+2. Kalau Midtrans menolak, kembalikan uangnya sendiri lewat dashboard Midtrans atau transfer.
+3. Tekan Tandai selesai, lalu isi nomor referensinya.
+
+Jangan menandai selesai sebelum uangnya benar-benar dikembalikan.
+
+## Transaksi yang tertahan
+
+1. Buka Transaksi, pilih Dibayar, belum selesai.
+2. Buka detailnya dan baca Jawaban IAK.
+3. Tekan Cek ulang status.
+
+Selama IAK belum memberi jawaban pasti, transaksi dibiarkan pending. Jangan mengembalikan uang lebih dulu, karena produknya masih bisa terkirim.
+
+## Penjualan ditutup sementara
+
+OSPay menutup penjualan sendiri kalau IAK menolak IP server atau tidak bisa dihubungi. Pembeli tidak akan sampai membayar.
+
+Kalau Dashboard menampilkan IP server, daftarkan IP itu di IAK Developer bagian Production. Jangan menghapus IP aplikasi lain. Penjualan terbuka sendiri setelah IAK menerima IP itu.
+
+## Komplain
+
+1. Buka Komplain, lalu pilih yang berstatus Menunggu admin.
+2. Baca pesannya dan periksa transaksinya di sebelahnya.
+3. Tulis balasan. Centang tutup komplain kalau masalahnya sudah selesai.
+
+## Pelanggan
+
+Buka Pelanggan untuk mencari akun, memblokir, atau membuka blokir. Kirim reset password mengirim tautan ke email pelanggan. Admin tidak pernah perlu tahu password pelanggan.
+
+## Pengaturan topup
+
+Buka Pengaturan Topup untuk memilih bank Virtual Account, biaya, dan batas nominal.
+
+Nyalakan hanya bank yang sudah aktif di Midtrans produksi dan sudah diuji. Perhatikan tulisan untung atau rugi per topup setelah mengubah biaya.
+
+Nyalakan Wajibkan PIN di aplikasi hanya setelah semua agen memakai aplikasi versi baru.
+
+## Laporan dan rekonsiliasi
+
+Laporan menampilkan omzet, modal, biaya, komisi, dan laba. Pilih tanggalnya, lalu tekan Unduh Excel kalau perlu.
+
+Rekonsiliasi mencocokkan catatan OSPay dengan Midtrans, IAK, dan mutasi saldo. Berjalan sendiri setiap pukul 04.00 WIB. Rekonsiliasi hanya melaporkan, tidak mengubah saldo. Ikuti saran di setiap temuan, lalu tekan Tandai selesai.
+
+## Konten, logo, dan pengumuman
+
+Konten Aplikasi: FAQ, kebijakan, kontak bantuan, dan panduan ini.
+
+Logo & Ikon dan Tema Warna: tampilan website dan aplikasi. Ikon di layar utama HP baru berubah setelah aplikasi dibuat ulang.
+
+Pengumuman: terkirim sebagai notifikasi HP dan tampil di Beranda website. Notifikasi yang sudah terkirim tidak bisa ditarik, jadi periksa isinya dulu.
+
+## Tim admin
+
+1. Buka Tim Admin, lalu isi data admin baru.
+2. Pilih hak yang paling sedikit tetapi cukup: Layanan pelanggan, Keuangan, atau Superadmin penuh.
+3. Minta admin baru mengganti password dan menyalakan 2FA.
+
+Kalau ada yang berhenti bekerja, ubah statusnya menjadi Dinonaktifkan hari itu juga. Semua tindakan admin tercatat di Log Aktivitas.
+
+## Verifikasi dua langkah (2FA)
+
+1. Buka Keamanan Akun.
+2. Pindai QR dengan Google Authenticator atau aplikasi sejenis.
+3. Masukkan 6 angka yang tampil dan password Anda.
+4. Simpan kode cadangan di kertas, jangan di HP yang sama.
+
+Kalau HP hilang, masuk memakai kode cadangan. Kalau kode cadangan juga hilang, minta superadmin penuh lain mematikan 2FA akun Anda dari Tim Admin.

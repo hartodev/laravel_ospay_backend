@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
 use App\Models\ContentPage;
 use App\Models\Faq;
+use App\Support\Guides;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -37,7 +38,10 @@ class ContentController extends Controller
     // GET /api/pages/{slug}   (privacy-policy | terms | ...)
     public function page(string $slug): JsonResponse
     {
-        $page = ContentPage::query()
+        // Panduan superadmin tidak pernah dikirim ke publik.
+        abort_if($slug === Guides::ADMIN, 404);
+
+        $page = Guides::find($slug) ?? ContentPage::query()
             ->where('slug', $slug)
             ->where('is_active', true)
             ->firstOrFail();

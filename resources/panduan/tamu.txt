@@ -1,0 +1,45 @@
+# Panduan Tamu
+Beli tanpa daftar akun: pilih produk, bayar QRIS, lalu pantau dengan kode transaksi. Hanya tersedia di website.
+
+## Membeli tanpa daftar
+
+1. Buka website OSPay, lalu pilih Beli.
+2. Pilih jenis produk. Untuk pulsa dan data, ketik nomor HP supaya produknya disaring sesuai operator.
+3. Pilih produk, lalu isi nomor tujuan. Periksa sekali lagi.
+4. Periksa Total bayar, lalu tekan Bayar dengan QRIS.
+5. Simpan kode transaksi yang tampil. Kode ini diawali TRX-.
+
+Transaksi yang sudah berhasil tidak bisa dibatalkan, walaupun nomornya salah.
+
+## Membayar QRIS
+
+Dari HP lain:
+1. Buka aplikasi bank atau e-wallet, lalu pilih menu scan QRIS.
+2. Arahkan ke kode QR di layar.
+3. Pastikan nominalnya sama, lalu bayar.
+
+Dari HP yang sama:
+1. Ambil tangkapan layar kode QR.
+2. Buka aplikasi bank atau e-wallet, pilih menu scan QRIS, lalu ambil gambar dari galeri.
+3. Pastikan nominalnya sama, lalu bayar.
+
+Kode QR punya batas waktu. Kalau statusnya sudah Expired atau Failed, jangan bayar kode itu. Buat pesanan baru.
+
+## Melacak pesanan
+
+1. Buka Lacak pesanan.
+2. Masukkan kode transaksi, lalu tekan Cek status.
+
+Kalau memakai HP dan browser yang sama, pesanan terakhir juga tampil di halaman itu.
+
+Untuk token PLN, nomor token ada di bagian Serial Number.
+
+## Kalau pesanan gagal
+
+Kalau Anda sudah membayar dan pesanan gagal, uang dikembalikan lewat Midtrans ke cara bayar semula. Perkembangannya tampil di Pengembalian dana pada halaman pesanan.
+
+Kalau ada masalah, hubungi admin dan kirim kode transaksinya. Komplain dari dalam aplikasi hanya untuk pembeli yang punya akun.
+
+## Kapan sebaiknya membuat akun
+
+Dengan akun, Anda bisa membayar tagihan, menyimpan nomor favorit, melihat riwayat, mencetak struk, dan mengirim komplain. Daftar akun tidak dipungut biaya.

@@ -42,6 +42,7 @@
                 ['Tim Admin', 'admin.admins.index', 'admin.admins.*', 'users'],
                 ['Keamanan Akun', 'admin.security.show', 'admin.security.*', 'eye'],
                 ['Log Aktivitas', 'admin.logs.index', 'admin.logs.*', 'receipt'],
+                ['Panduan', 'guide.index', 'guide.*', 'chat'],
             ],
             $u->isAgent() => [
                 ['Dashboard', 'dashboard', 'dashboard', 'home'],
@@ -54,6 +55,7 @@
                 ['Sub-user', 'agen.sub-users.index', 'agen.sub-users.*', 'users'],
                 ['Komisi', 'agen.commissions', 'agen.commissions', 'coins'],
                 ['PIN Transaksi', 'agen.pin.edit', 'agen.pin.*', 'wallet'],
+                ['Panduan', 'guide.index', 'guide.*', 'chat'],
             ],
             default => [
                 ['Dashboard', 'dashboard', 'dashboard', 'home'],
@@ -61,6 +63,7 @@
                 ['Transaksi', 'transactions.index', 'transactions.*', 'receipt'],
                 ['Nomor Favorit', 'favorites.index', 'favorites.*', 'star'],
                 ['Komplain', 'complaints.index', 'complaints.*', 'chat'],
+                ['Panduan', 'guide.index', 'guide.*', 'chat'],
             ],
         };
 

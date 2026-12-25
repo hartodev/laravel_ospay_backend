@@ -32,7 +32,7 @@ class AdminScope
 
     public static function allows(User $user, ?string $route): bool
     {
-        if (blank($user->admin_scope) || $route === 'dashboard') {
+        if (blank($user->admin_scope) || in_array($route, ['dashboard', 'guide.index'], true)) {
             return true;
         }
 
