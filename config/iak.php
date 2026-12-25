@@ -9,6 +9,9 @@ return [
     // Peringatan kalau saldo deposit IAK di bawah angka ini (rupiah)
     'low_balance' => (int) env('IAK_LOW_BALANCE', 100000),
 
+    // Opsional. Contoh: http://pengguna:sandi@10.0.0.1:3128
+    'proxy' => env('IAK_PROXY'),
+
     // api_key beda antara sandbox (dev) dan production, IAK generate otomatis per environment
     'api_key' => [
         'dev'  => env('IAK_API_KEY_DEV'),

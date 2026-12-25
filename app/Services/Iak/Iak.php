@@ -2,8 +2,11 @@
 
 namespace App\Services\Iak;
 
+use App\Support\IakHealth;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 
 abstract class Iak
 {
@@ -82,6 +85,31 @@ abstract class Iak
     {
         return Http::asJson()
             ->acceptJson()
+            // IAK_PROXY di .env: keluar lewat server lain yang IP-nya tetap dan terdaftar di IAK.
+            ->withOptions(array_filter(['proxy' => config('iak.proxy')]))
             ->timeout(30);
+    }
+
+    /** IAK menolak IP server (jawabannya bukan JSON yang sah). Penjualan langsung ditutup. */
+    protected function rejectInvalidIp(Response $response): void
+    {
+        if ($response->status() === 403 && stripos($response->body(), 'Invalid IP') !== false) {
+            IakHealth::markDown(IakHealth::IP_REJECTED);
+
+            throw new IakUnavailable('IAK menolak IP server ini. Daftarkan IP server di IAK Developer.');
+        }
+    }
+
+    /** @return array<string, mixed> */
+    protected function read(Response $response): array
+    {
+        $this->rejectInvalidIp($response);
+        $json = $response->json();
+
+        if (! is_array($json)) {
+            throw new RuntimeException('Jawaban IAK tidak bisa dibaca (HTTP ' . $response->status() . ').');
+        }
+
+        return $json;
     }
 }

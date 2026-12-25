@@ -3,6 +3,13 @@
 
 @section('content')
 {{-- Dua hal yang butuh tindakan admin diletakkan paling depan --}}
+@if ($iakDown)
+<div class="mb-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
+    <b>Penjualan ditutup sementara: {{ $iakDown['reason'] }}</b>, sejak {{ \Carbon\Carbon::parse($iakDown['since'])->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M H:i') }} WIB.
+    @if ($iakDown['ip']) Daftarkan IP <b class="font-mono">{{ $iakDown['ip'] }}</b> di IAK Developer. @endif
+    Dicek tiap 5 menit dan terbuka sendiri begitu IAK normal.
+</div>
+@endif
 @if (! empty($iakBalance))
 @php $iakRendah = (int) $iakBalance['balance'] < ($iakLow ?? 100000); @endphp
 <div class="mb-4 rounded-xl border px-4 py-3 text-sm {{ $iakRendah ? 'border-red-300 bg-red-50 text-red-900' : 'border-slate-200 bg-white text-slate-600' }}">

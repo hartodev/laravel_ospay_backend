@@ -171,6 +171,8 @@ class TransactionService
             $customerId
         );
 
+        \App\Support\IakHealth::assertUp();
+
         // Dua klik yang datang bersamaan: hanya satu yang boleh lewat.
         $lock = Cache::lock(
             'purchase.' . sha1($user->id . '|' . $product->id . '|' . $customerId),

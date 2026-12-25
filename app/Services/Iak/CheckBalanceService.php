@@ -11,6 +11,6 @@ class CheckBalanceService extends Iak
             'sign' => $this->sign('bl'), // check balance: additional = 'bl'
         ]);
 
-        return $response->json();
+        return $this->read($response);
     }
 }

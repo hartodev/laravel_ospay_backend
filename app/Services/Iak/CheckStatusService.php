@@ -35,6 +35,7 @@ class CheckStatusService extends Iak
                 ]
             );
 
+        $this->rejectInvalidIp($response);
         $response->throw();
 
         $json = $response->json();

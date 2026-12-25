@@ -71,6 +71,7 @@ class TopUpService extends Iak
          * HTTP 4xx / 5xx akan masuk catch
          * di TransactionService.
          */
+        $this->rejectInvalidIp($response);
         $response->throw();
 
         $json = $response->json();

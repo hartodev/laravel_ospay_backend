@@ -17,10 +17,10 @@ class PostpaidService extends Iak
     /** @param array<string, mixed> $body */
     private function kirim(array $body): array
     {
-        $json = $this->http()
-            ->post($this->postpaidUrl() . '/api/v1/bill/check', $body + ['username' => $this->username])
-            ->throw()
-            ->json();
+        $response = $this->http()
+            ->post($this->postpaidUrl() . '/api/v1/bill/check', $body + ['username' => $this->username]);
+        $this->rejectInvalidIp($response);
+        $json = $response->throw()->json();
 
         if (! is_array($json)) {
             throw new RuntimeException('Respons IAK pascabayar tidak valid.');

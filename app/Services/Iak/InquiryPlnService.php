@@ -12,6 +12,6 @@ class InquiryPlnService extends Iak
             'sign' => $this->sign($customerId), // inquiry PLN: additional = customer_id
         ]);
 
-        return $response->json();
+        return $this->read($response);
     }
 }

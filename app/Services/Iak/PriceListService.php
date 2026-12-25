@@ -12,6 +12,6 @@ class PriceListService extends Iak
             'sign' => $this->sign('pl'), // price list: additional = 'pl'
         ]);
 
-        return $response->json();
+        return $this->read($response);
     }
 }

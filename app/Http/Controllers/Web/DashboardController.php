@@ -32,6 +32,7 @@ class DashboardController extends Controller
             return view('dashboard.superadmin', [
                 'days' => $mingguan['days'],
                 'today' => $mingguan['days'][$hariIni],
+                'iakDown' => \App\Support\IakHealth::down(),
                 'reconOpen' => \App\Models\ReconIssue::where('status', 'open')->count(),
                 'trxStuck' => Transactions::where('status', 'pending')->where('payment_status', 'paid')->count(),
                 'trxFailedToday' => Transactions::where('created_at', '>=', $today)->where('status', 'failed')->count(),

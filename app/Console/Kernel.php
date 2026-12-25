@@ -34,7 +34,7 @@ class Kernel extends ConsoleKernel
         $schedule->command(CheckPendingTransactions::class)->everyFiveMinutes()->withoutOverlapping();
         $schedule->command(RetryFailedRefunds::class)->everyFifteenMinutes()->withoutOverlapping();
         $schedule->command(AlertStuckRefunds::class)->hourly()->withoutOverlapping();
-        $schedule->command(CheckIakBalance::class)->everyThirtyMinutes()->withoutOverlapping();
+        $schedule->command(CheckIakBalance::class)->everyFiveMinutes()->withoutOverlapping();
         $schedule->command(ExpireStaleDeposits::class)->hourly()->withoutOverlapping();
         // Backup database setiap hari ke storage/app/cadangan.
         $schedule->command('ospay:backup')->dailyAt('02:00')->withoutOverlapping();

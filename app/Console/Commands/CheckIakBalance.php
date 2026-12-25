@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Iak\CheckBalanceService;
+use App\Support\IakHealth;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -24,7 +25,12 @@ class CheckIakBalance extends Command
         try {
             $response = $iak->check();
         } catch (Throwable $e) {
-            Log::warning('Cek saldo IAK gagal.', ['error' => $e->getMessage()]);
+            // IP yang ditolak sudah dicatat dan menutup penjualan di App\Services\Iak\Iak.
+            if (! $e instanceof \App\Services\Iak\IakUnavailable) {
+                Log::warning('Cek saldo IAK gagal.', ['error' => $e->getMessage()]);
+                IakHealth::failed('IAK tidak bisa dihubungi');
+            }
+
             $this->error('Cek saldo IAK gagal: ' . $e->getMessage());
 
             return self::FAILURE;
@@ -35,11 +41,13 @@ class CheckIakBalance extends Command
 
         if ($rc !== '00' || ! isset($data['balance'])) {
             Log::warning('Cek saldo IAK tidak mengembalikan saldo.', ['rc' => $rc]);
+            IakHealth::failed('IAK menolak permintaan (rc ' . ($rc !== '' ? $rc : '-') . ')');
             $this->error('IAK tidak mengembalikan saldo (rc ' . ($rc !== '' ? $rc : '-') . ').');
 
             return self::FAILURE;
         }
 
+        IakHealth::markUp();
         $balance = (int) $data['balance'];
         $limit = \App\Support\SystemSettings::all()['iak_low_balance'];
 

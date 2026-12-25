@@ -8,7 +8,7 @@
         @csrf @method('PUT')
         <div>
             @include('partials.input', ['name' => 'iak_low_balance', 'label' => 'Peringatan saldo IAK di bawah (Rp)', 'type' => 'number', 'min' => 0, 'value' => $s['iak_low_balance'], 'required' => true])
-            <p class="mt-1 text-xs text-slate-500">Peringatan merah muncul di Beranda superadmin. Saldo dicek tiap 30 menit.</p>
+            <p class="mt-1 text-xs text-slate-500">Peringatan merah muncul di Beranda superadmin. Saldo dicek tiap 5 menit.</p>
         </div>
         <div>
             @include('partials.input', ['name' => 'login_days', 'label' => 'Aplikasi HP keluar otomatis setelah tidak dipakai (hari)', 'type' => 'number', 'min' => 7, 'value' => $s['login_days'], 'required' => true])
