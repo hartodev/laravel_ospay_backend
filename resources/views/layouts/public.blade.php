@@ -32,7 +32,7 @@
     </main>
 
     <footer class="border-t border-slate-200/70 py-6 text-center text-xs text-slate-500">
-        &copy; {{ date('Y') }} {{ config('app.name') }} &middot; Pulsa, PLN, data, game &amp; PPOB
+        &copy; {{ date('Y') }} {{ config('app.name') }} &middot; <a href="{{ route('account.delete-info') }}" class="underline">Hapus akun</a> &middot; Pulsa, PLN, data, game &amp; PPOB
     </footer>
 
     @stack('scripts')

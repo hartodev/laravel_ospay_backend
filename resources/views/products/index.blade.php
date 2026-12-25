@@ -40,6 +40,7 @@
         <input id="nomor" type="tel" inputmode="numeric" autocomplete="off" value="{{ request('number') }}"
                placeholder="contoh: 0812 3456 7890" class="field max-w-sm">
         <p id="operator" class="mt-2 min-h-5 text-sm text-slate-500" aria-live="polite">Ketik 4 digit awal, produk otomatis disaring sesuai operator.</p>
+        @include('partials.favorites', ['kind' => 'hp', 'target' => 'nomor'])
     </div>
 @endif
 

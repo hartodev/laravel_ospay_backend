@@ -99,6 +99,46 @@
             </form>
         @endif
 
+        @if ($transaction->isSuccessful())
+            <a href="{{ route('transactions.receipt', $transaction) }}" class="btn-primary w-full">Struk: cetak atau kirim ke WA</a>
+        @endif
+
+        @php
+            $favKind = \App\Models\FavoriteNumber::kindFor($transaction->product?->type, $transaction->product?->category);
+            $isFav = \App\Models\FavoriteNumber::where('user_id', auth()->id())->where('kind', $favKind)->where('number', \App\Models\FavoriteNumber::clean($transaction->customer_id))->exists();
+            $complaint = \App\Models\Complaint::where('transaction_id', $transaction->id)->latest('id')->first();
+        @endphp
+        @unless ($isFav)
+            <details class="card p-5 text-sm" @if ($errors->has('label')) open @endif>
+                <summary class="cursor-pointer font-semibold">Simpan ke nomor favorit</summary>
+                <form method="POST" action="{{ route('favorites.store') }}" class="mt-4 space-y-3">
+                    @csrf
+                    <input type="hidden" name="number" value="{{ $transaction->customer_id }}"><input type="hidden" name="kind" value="{{ $favKind }}">
+                    @include('partials.input', ['name' => 'label', 'label' => 'Nama', 'required' => true, 'placeholder' => 'contoh: Ibu, Meter rumah'])
+                    <button class="btn-secondary w-full">Simpan</button>
+                </form>
+            </details>
+        @endunless
+
+        @if ($complaint && ! $complaint->isClosed())
+            <a href="{{ route('complaints.show', $complaint) }}" class="btn-secondary w-full">Lihat komplain ({{ $complaint->statusLabel() }})</a>
+        @else
+            <details class="card p-5 text-sm" @if ($errors->hasAny(['message', 'category'])) open @endif>
+                <summary class="cursor-pointer font-semibold">Ada masalah dengan transaksi ini?</summary>
+                <form method="POST" action="{{ route('complaints.store', $transaction) }}" class="mt-4 space-y-3" onsubmit="this.querySelector('button').disabled = true">
+                    @csrf
+                    <label for="category" class="label">Masalah</label>
+                    <select id="category" name="category" required class="field">
+                        @foreach (\App\Models\Complaint::CATEGORIES as $k => $label)<option value="{{ $k }}" @selected(old('category') === $k)>{{ $label }}</option>@endforeach
+                    </select>
+                    <label for="message" class="label">Ceritakan masalahnya</label>
+                    <textarea id="message" name="message" rows="3" maxlength="1000" required class="field">{{ old('message') }}</textarea>
+                    @error('message')<p class="text-red-600">{{ $message }}</p>@enderror
+                    <button class="btn-secondary w-full">Kirim komplain</button>
+                </form>
+            </details>
+        @endif
+
         <a href="{{ route('transactions.index') }}" class="link flex items-center justify-center gap-1 text-sm">@include('partials.icon', ['name' => 'back', 'class' => 'size-4']) Semua transaksi</a>
     </div>
 </div>

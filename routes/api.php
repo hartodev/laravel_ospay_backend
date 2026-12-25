@@ -93,7 +93,7 @@ Route::middleware('tenant')->group(function () {
 Route::post('/callback/midtrans', [
     CallbackController::class,
     'midtrans',
-]);
+])->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class . ':api')->middleware('throttle:callback');
 
 /*
 |--------------------------------------------------------------------------
@@ -104,7 +104,7 @@ Route::post('/callback/midtrans', [
 Route::post(
     '/callback/iak',
     IakCallbackController::class
-);
+)->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class . ':api')->middleware('throttle:callback');
 
 Route::get('/app/theme', [AppThemeController::class, 'show']);
 Route::get('/app/branding', [BrandingController::class, 'show']);
@@ -197,6 +197,25 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.access'])->group(function (
             TransactionController::class,
             'show',
         ]);
+
+        // Struk
+        Route::get('/transactions/{transaction}/receipt', [\App\Http\Controllers\Web\ReceiptController::class, 'show']);
+        Route::put('/transactions/{transaction}/receipt', [\App\Http\Controllers\Web\ReceiptController::class, 'price']);
+
+        // Komplain
+        Route::get('/complaints', [\App\Http\Controllers\Web\ComplaintController::class, 'index']);
+        Route::get('/complaints/{complaint}', [\App\Http\Controllers\Web\ComplaintController::class, 'show']);
+        Route::post('/transactions/{transaction}/complaint', [\App\Http\Controllers\Web\ComplaintController::class, 'store'])->middleware('throttle:5,1,komplain');
+        Route::post('/complaints/{complaint}/reply', [\App\Http\Controllers\Web\ComplaintController::class, 'reply'])->middleware('throttle:10,1,balas');
+
+        // Nomor favorit
+        Route::get('/favorites', [\App\Http\Controllers\Web\FavoriteController::class, 'index']);
+        Route::post('/favorites', [\App\Http\Controllers\Web\FavoriteController::class, 'store'])->middleware('throttle:30,1,favorit');
+        Route::delete('/favorites/{favorite}', [\App\Http\Controllers\Web\FavoriteController::class, 'destroy']);
+
+        // Hapus akun
+        Route::get('/account/close', [\App\Http\Controllers\Web\AccountClosureController::class, 'status']);
+        Route::post('/account/close', [\App\Http\Controllers\Web\AccountClosureController::class, 'destroy'])->middleware('throttle:5,1,tutup');
     });
 
 

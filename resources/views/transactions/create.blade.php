@@ -29,6 +29,8 @@
                 'placeholder' => 'contoh: 08123456789',
             ])
 
+            @include('partials.favorites', ['kind' => \App\Models\FavoriteNumber::kindFor($product->type, $product->category), 'target' => 'customer_id'])
+
             <p class="text-sm text-slate-500">
                 @if (auth()->user()->isAgent())
                     Pembayaran dipotong dari saldo wallet Anda.

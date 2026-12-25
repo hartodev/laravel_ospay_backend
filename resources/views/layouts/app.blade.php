@@ -16,6 +16,7 @@
             ? \App\Models\Transactions::query()->where('payment_method', 'midtrans')
                 ->whereIn('refund_status', ['pending', 'failed', 'processing'])->count()
             : 0;
+        $complaintOpen = $u->isSuperAdmin() ? \App\Models\Complaint::where('status', 'open')->count() : 0;
 
         // [label, route, pola aktif, ikon]
         $menu = match (true) {
@@ -30,6 +31,7 @@
                 ['Produk & Harga', 'admin.products.index', 'admin.products.*', 'tag'],
                 ['Aturan Komisi', 'admin.commissions.index', 'admin.commissions.*', 'coins'],
                 ['Antrean Refund' . ($refundOpen ? " ({$refundOpen})" : ''), 'admin.refunds.index', 'admin.refunds.*', 'receipt'],
+                ['Komplain' . ($complaintOpen ? " ({$complaintOpen})" : ''), 'admin.complaints.index', 'admin.complaints.*', 'chat'],
                 ['Pengaturan Topup', 'admin.topup.edit', 'admin.topup.*', 'wallet'],
                 ['Konten Aplikasi', 'admin.content.index', 'admin.content.*', 'globe'],
                 ['Logo & Ikon', 'admin.content.logo', 'admin.content.logo*', 'image'],
@@ -40,6 +42,8 @@
                 ['Dashboard', 'dashboard', 'dashboard', 'home'],
                 ['Produk', 'products.index', 'products.*', 'grid'],
                 ['Transaksi', 'transactions.index', 'transactions.*', 'receipt'],
+                ['Nomor Favorit', 'favorites.index', 'favorites.*', 'star'],
+                ['Komplain', 'complaints.index', 'complaints.*', 'chat'],
                 ['Wallet', 'agen.wallet', 'agen.wallet', 'wallet'],
                 ['Deposit', 'agen.deposits.index', 'agen.deposits.*', 'download'],
                 ['Sub-user', 'agen.sub-users.index', 'agen.sub-users.*', 'users'],
@@ -50,10 +54,14 @@
                 ['Dashboard', 'dashboard', 'dashboard', 'home'],
                 ['Produk', 'products.index', 'products.*', 'grid'],
                 ['Transaksi', 'transactions.index', 'transactions.*', 'receipt'],
+                ['Nomor Favorit', 'favorites.index', 'favorites.*', 'star'],
+                ['Komplain', 'complaints.index', 'complaints.*', 'chat'],
             ],
         };
 
         $icons = [
+            'star' => 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z',
+            'chat' => 'M4 5h16v11H9l-5 4V5Zm4 4h8M8 12h5',
             'home' => 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z',
             'users' =>
                 'M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm11.5 8v-1a4 4 0 0 0-3-3.87M15 4.13a3.5 3.5 0 0 1 0 6.74',

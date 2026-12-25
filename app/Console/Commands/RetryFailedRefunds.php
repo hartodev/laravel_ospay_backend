@@ -10,13 +10,18 @@ class RetryFailedRefunds extends Command
 {
     protected $signature = 'transactions:retry-refund';
 
-    protected $description = 'Retry refund Midtrans untuk transaksi dengan refund_status=failed.';
+    protected $description = 'Retry refund Midtrans yang gagal, atau yang tertunda lebih dari 10 menit.';
 
     public function handle(RefundService $refundService): int
     {
         $transactions = Transactions::query()
-            ->where('refund_status', 'failed')
             ->where('payment_method', 'midtrans')
+            // Tertunda lebih dari 10 menit berarti prosesnya terputus di tengah jalan.
+            ->where(fn ($q) => $q->where('refund_status', 'failed')
+                ->orWhere(fn ($w) => $w->where('refund_status', 'pending')
+                    ->where('payment_status', 'paid')
+                    ->where('updated_at', '<', now()->subMinutes(10))))
+            ->oldest('updated_at')
             ->limit(50)
             ->get();
 
@@ -26,6 +31,7 @@ class RetryFailedRefunds extends Command
             $refundService->process($transaction);
 
             $transaction->refresh();
+            $transaction->touch(); // Pindah ke belakang antrean, supaya yang lain dapat giliran.
 
             $this->line(
                 "Transaction #{$transaction->id} (ref_id {$transaction->ref_id}) -> refund_status: {$transaction->refund_status}"

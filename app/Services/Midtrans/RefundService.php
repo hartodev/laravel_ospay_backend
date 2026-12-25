@@ -15,6 +15,18 @@ class RefundService extends Midtrans
         parent::__construct();
     }
 
+    private function alreadyRefunded(Transactions $transaction): bool
+    {
+        try {
+            $s = json_decode(json_encode(MidtransTransaction::status($transaction->midtrans_order_id)), true);
+        } catch (Throwable) {
+            return false;
+        }
+
+        return in_array($s['transaction_status'] ?? null, ['refund', 'partial_refund'], true)
+            && (int) round((float) ($s['refund_amount'] ?? 0)) >= (int) $transaction->refund_amount;
+    }
+
     /**
      * ================================================================
      * PROCESS REFUND
@@ -77,6 +89,13 @@ class RefundService extends Midtrans
                 return $locked->fresh();
             });
         } catch (Throwable $e) {
+            // Percobaan sebelumnya bisa saja sudah diterima Midtrans tetapi belum sempat dicatat.
+            if ($this->alreadyRefunded($transaction)) {
+                $transaction->update(['refund_status' => 'refunded', 'refunded_at' => now()]);
+
+                return $transaction->fresh();
+            }
+
             report($e);
 
             Log::error('Refund Midtrans gagal.', [

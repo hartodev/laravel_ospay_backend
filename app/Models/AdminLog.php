@@ -37,6 +37,8 @@ class AdminLog extends Model
         'admin.customers.block' => 'Memblokir pelanggan',
         'admin.customers.unblock' => 'Membuka blokir pelanggan',
         'admin.customers.reset' => 'Mengirim tautan reset password',
+        'admin.complaints.reply' => 'Membalas komplain',
+        'admin.complaints.close' => 'Menutup komplain',
         'admin.reports.export' => 'Mengunduh laporan Excel',
     ];
 

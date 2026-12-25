@@ -36,6 +36,7 @@
                 <input id="customer_id" name="customer_id" value="{{ old('customer_id', request('number')) }}" required maxlength="40" autocomplete="off" inputmode="text"
                        placeholder="Nomor meter / ID pelanggan / nomor kontrak" class="field">
                 @error('customer_id')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                @include('partials.favorites', ['kind' => 'tagihan', 'target' => 'customer_id'])
             </div>
             <div id="extra-bpjs" hidden>
                 <label for="month" class="label">Jumlah bulan (BPJS)</label>

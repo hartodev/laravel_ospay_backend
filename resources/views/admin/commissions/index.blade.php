@@ -22,7 +22,7 @@
 
 @if ($noMarginProducts > 0)
     <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-        Komisi tidak bisa lebih besar dari margin (harga jual &minus; harga beli). Produk yang harga usernya belum
+        Komisi tidak bisa lebih besar dari margin (harga jual &minus; harga beli &minus; biaya QRIS). Produk yang harga usernya belum
         di atas harga beli tidak akan menghasilkan komisi.
     </div>
 @endif
@@ -98,7 +98,7 @@
                             $jual = (int) $r->product->price_user;
                             $margin = $jual - (int) $r->product->base_price;
                             $komisi = $r->type === 'percentage' ? (int) round($jual * (float) $r->value / 100) : (int) $r->value;
-                            $sisa = $margin - (int) round($jual * $fee) - max(0, min($komisi, max(0, $margin)));
+                            $sisa = $margin - (int) round($jual * $fee) - max(0, min($komisi, max(0, $margin - (int) round($jual * $fee))));
                         @endphp
                         <span class="{{ $sisa < 0 ? 'font-semibold text-red-700' : '' }}">{{ $sisa < 0 ? '-' : '' }}Rp {{ number_format(abs($sisa), 0, ',', '.') }}</span>
                     @else

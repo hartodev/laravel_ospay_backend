@@ -15,6 +15,7 @@ class AdminAgentController extends Controller
     {
         $agents = User::query()
             ->where('role', 'agen')
+            ->whereNull('closed_at')
             ->when($request->status, fn ($q, $v) => match ($v) {
                 'rejected' => $q->where('status', 'suspended')->whereNotNull('rejected_at'),
                 'suspended' => $q->where('status', 'suspended')->whereNull('rejected_at'),

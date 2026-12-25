@@ -42,6 +42,8 @@
             </button>
         </div>
 
+        @include('partials.favorites', ['kind' => $tab === 'postpaid' ? 'tagihan' : 'pln', 'target' => 'pln-number'])
+
         {{-- Pilih nominal --}}
         @if ($products->isEmpty())
             <div class="mt-6 rounded-2xl border border-dashed border-slate-200 p-10 text-center text-slate-500">

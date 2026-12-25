@@ -55,6 +55,9 @@
             @if ($t->user?->isAgent())<a class="link" href="{{ route('admin.agents.show', $t->user) }}">Buka detail agen</a>
             @elseif ($t->user?->parentAgent)<div class="text-slate-500">Pelanggan toko <a class="link" href="{{ route('admin.agents.show', $t->user->parentAgent) }}">{{ $t->user->parentAgent->storeLabel() }}</a></div>@endif
         </div>
+        @foreach (\App\Models\Complaint::where('transaction_id', $t->id)->latest('id')->get() as $complaint)
+            <a class="card block p-5 hover:border-brand-300" href="{{ route('admin.complaints.show', $complaint) }}"><b>Komplain:</b> {{ $complaint->categoryLabel() }} ({{ $complaint->statusLabel() }})</a>
+        @endforeach
         @if ($t->refund_status !== 'not_required')
             <div class="card p-5">
                 <div class="mb-2 font-semibold">Refund</div>

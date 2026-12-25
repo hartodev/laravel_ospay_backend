@@ -44,6 +44,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'pin_locked_until' => 'datetime',
+            'closed_at' => 'datetime',
     ];
 
     /**
@@ -54,6 +55,9 @@ class User extends Authenticatable
     {
         // Begitu diaktifkan (web atau API), tanda "ditolak" dihapus.
         static::updating(function (User $user) {
+            if ($user->getOriginal('closed_at') !== null && $user->isDirty('status') && $user->status !== 'suspended') {
+                throw \Illuminate\Validation\ValidationException::withMessages(['user' => ['Akun ini sudah dihapus pemiliknya dan tidak bisa diaktifkan lagi.']]);
+            }
             if ($user->status === 'active' && $user->rejected_at !== null) {
                 $user->rejected_at = null;
             }

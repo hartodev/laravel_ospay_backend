@@ -21,6 +21,14 @@
         <button class="btn-primary">Ganti password</button>
     </form>
 
+    @if (! $user->isSuperAdmin())
+        <div class="card p-6 space-y-3">
+            <h2 class="font-semibold">Hapus akun</h2>
+            <p class="text-sm text-slate-500">Data pribadi dihapus dan akun tidak bisa dikembalikan.</p>
+            <a href="{{ route('profile.close') }}" class="btn-danger">Hapus akun</a>
+        </div>
+    @endif
+
     @if ($user->isAgent())
         <div class="card p-6 space-y-3">
             <h2 class="font-semibold">PIN transaksi</h2>

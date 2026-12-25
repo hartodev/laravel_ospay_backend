@@ -81,6 +81,9 @@ Route::domain($mainDomain)->group(function () {
     Route::post('/beli/{product}', [GuestCheckoutController::class, 'store'])
         ->where('product', '[A-Za-z0-9._\-]+')->middleware('throttle:10,1')->name('guest.store');
 
+    // Alamat hapus akun untuk formulir Google Play.
+    Route::view('/hapus-akun', 'guest.delete-account')->name('account.delete-info');
+
     Route::get('/lacak', [GuestCheckoutController::class, 'track'])->name('guest.track');
     Route::post('/lacak', [GuestCheckoutController::class, 'lookup'])->middleware('throttle:20,1')->name('guest.lookup');
     Route::get('/lacak/{code}', [GuestCheckoutController::class, 'status'])
@@ -185,6 +188,21 @@ Route::middleware(['tenant', 'auth:sanctum', \Laravel\Sanctum\Http\Middleware\Au
         Route::post('/transactions', [TransactionController::class, 'store'])->middleware(['throttle:20,1,beli', \App\Http\Middleware\RequireAgentPin::class])->name('transactions.store');
         Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
         Route::post('/transactions/{transaction}/refresh', [TransactionController::class, 'refresh'])->name('transactions.refresh');
+
+        Route::get('/transactions/{transaction}/struk', [\App\Http\Controllers\Web\ReceiptController::class, 'show'])->name('transactions.receipt');
+        Route::put('/transactions/{transaction}/struk', [\App\Http\Controllers\Web\ReceiptController::class, 'price'])->name('transactions.receipt.price');
+
+        Route::get('/komplain', [\App\Http\Controllers\Web\ComplaintController::class, 'index'])->name('complaints.index');
+        Route::get('/komplain/{complaint}', [\App\Http\Controllers\Web\ComplaintController::class, 'show'])->name('complaints.show');
+        Route::post('/transactions/{transaction}/komplain', [\App\Http\Controllers\Web\ComplaintController::class, 'store'])->middleware('throttle:5,1,komplain')->name('complaints.store');
+        Route::post('/komplain/{complaint}/balas', [\App\Http\Controllers\Web\ComplaintController::class, 'reply'])->middleware('throttle:10,1,balas')->name('complaints.reply');
+
+        Route::get('/favorit', [\App\Http\Controllers\Web\FavoriteController::class, 'index'])->name('favorites.index');
+        Route::post('/favorit', [\App\Http\Controllers\Web\FavoriteController::class, 'store'])->middleware('throttle:30,1,favorit')->name('favorites.store');
+        Route::delete('/favorit/{favorite}', [\App\Http\Controllers\Web\FavoriteController::class, 'destroy'])->name('favorites.destroy');
+
+        Route::get('/profile/hapus', [\App\Http\Controllers\Web\AccountClosureController::class, 'show'])->name('profile.close');
+        Route::delete('/profile/hapus', [\App\Http\Controllers\Web\AccountClosureController::class, 'destroy'])->middleware('throttle:5,1,tutup')->name('profile.close.destroy');
     });
 
     /*
@@ -257,6 +275,11 @@ Route::middleware(['tenant', 'auth:sanctum', \Laravel\Sanctum\Http\Middleware\Au
         Route::post('/commissions/{commission}/payout', [AdminCommissionController::class, 'payout'])->name('commissions.payout');
         Route::patch('/commissions/{rule}', [AdminCommissionController::class, 'update'])->name('commissions.update');
         Route::delete('/commissions/{rule}', [AdminCommissionController::class, 'destroy'])->name('commissions.destroy');
+
+        Route::get('/complaints', [\App\Http\Controllers\Web\AdminComplaintController::class, 'index'])->name('complaints.index');
+        Route::get('/complaints/{complaint}', [\App\Http\Controllers\Web\AdminComplaintController::class, 'show'])->name('complaints.show');
+        Route::post('/complaints/{complaint}/reply', [\App\Http\Controllers\Web\AdminComplaintController::class, 'reply'])->name('complaints.reply');
+        Route::post('/complaints/{complaint}/close', [\App\Http\Controllers\Web\AdminComplaintController::class, 'close'])->name('complaints.close');
 
         // Antrean refund pembeli QRIS
         Route::get('/refunds', [AdminRefundController::class, 'index'])->name('refunds.index');

@@ -92,6 +92,10 @@ class CallbackController extends Controller
         $status = $callback->transactionStatus();
 
         if ($callback->isSuccess()) {
+            if (! $this->amountMatches($callback, (int) $transaction->sell_price)) {
+                return $this->amountMismatch($callback, (int) $transaction->sell_price);
+            }
+
             return $this->handlePaymentSuccess(
                 $transaction
             );
@@ -134,6 +138,23 @@ class CallbackController extends Controller
             'message' => 'Callback diterima.',
             'status' => $status,
         ]);
+    }
+
+    private function amountMatches(CallbackService $callback, int $expected): bool
+    {
+        return (int) round((float) ($callback->payload()['gross_amount'] ?? 0)) === $expected;
+    }
+
+    /** Nominal berbeda dari tagihan: jangan diproses. Dijawab 200 supaya Midtrans tidak mengirim ulang terus. */
+    private function amountMismatch(CallbackService $callback, int $expected): JsonResponse
+    {
+        Log::error('Callback Midtrans ditolak: nominal tidak cocok.', [
+            'order_id' => $callback->orderId(),
+            'diterima' => $callback->payload()['gross_amount'] ?? null,
+            'seharusnya' => $expected,
+        ]);
+
+        return response()->json(['success' => false, 'message' => 'Amount mismatch.']);
     }
 
     /**
@@ -362,6 +383,10 @@ class CallbackController extends Controller
         Deposits $deposit
     ): JsonResponse {
         if ($callback->isSuccess()) {
+            if (! $this->amountMatches($callback, $deposit->payable())) {
+                return $this->amountMismatch($callback, $deposit->payable());
+            }
+
             $deposit = $this->depositService->markSuccess($deposit);
 
             return response()->json([

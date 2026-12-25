@@ -30,8 +30,8 @@ class CommissionService
      * Nominal:
      * - type percentage -> persentase dari sell_price
      * - type nominal    -> flat amount dari rule->value
-     * - di-clamp supaya tidak pernah melebihi margin transaksi
-     *   (sell_price - base_price), dan tidak boleh negatif.
+     * - di-clamp supaya tidak pernah melebihi margin transaksi setelah
+     *   biaya QRIS, dan tidak boleh negatif.
      *
      * IDEMPOTENT - aman dipanggil berkali-kali untuk transaksi yang sama.
      * Dilindungi 2 lapis: cek existing row + unique index di DB
@@ -82,7 +82,8 @@ class CommissionService
 
             $sellPrice = (int) $transaction->sell_price;
             $basePrice = (int) $transaction->base_price;
-            $margin = $sellPrice - $basePrice;
+            // Biaya QRIS ditanggung OSPay, jadi komisi hanya boleh diambil dari sisanya.
+            $margin = $sellPrice - $basePrice - (int) round($sellPrice * app(ReportService::class)->fee());
 
             $amount = $rule->type === 'percentage'
                 ? (int) round($sellPrice * ((float) $rule->value / 100))

@@ -28,6 +28,9 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        // Callback Midtrans dan IAK datang dari sedikit IP, jadi batasnya jauh lebih longgar.
+        RateLimiter::for('callback', fn (Request $request) => Limit::perMinute(1200)->by('callback|' . $request->ip()));
+
         RateLimiter::for('login', function (Request $request) {
             $email = (string) $request->input('email');
 

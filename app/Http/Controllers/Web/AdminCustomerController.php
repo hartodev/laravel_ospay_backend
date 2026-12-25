@@ -79,11 +79,11 @@ class AdminCustomerController extends Controller
     private function customers()
     {
         // Akun "Tamu" dipakai bersama semua pembeli tanpa akun, jadi tidak ditampilkan.
-        return User::query()->where('role', 'user')->where('email', '!=', GuestCheckoutService::GUEST_EMAIL);
+        return User::query()->where('role', 'user')->whereNull('closed_at')->where('email', '!=', GuestCheckoutService::GUEST_EMAIL);
     }
 
     private function assertCustomer(User $user): void
     {
-        abort_unless($user->isUser() && $user->email !== GuestCheckoutService::GUEST_EMAIL, 404);
+        abort_unless($user->isUser() && $user->closed_at === null && $user->email !== GuestCheckoutService::GUEST_EMAIL, 404);
     }
 }
