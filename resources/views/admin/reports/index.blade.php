@@ -16,7 +16,7 @@
         <div class="card card-pad"><div class="stat-label">{{ $l }}</div><div class="stat-value text-xl">{{ $v }}</div><div class="mt-1 text-xs text-slate-500">{{ $s }}</div></div>
     @endforeach
 </div>
-<p class="mb-6 text-sm text-slate-500">Laba = omzet - modal - biaya QRIS - komisi. Biaya QRIS dihitung {{ str_replace('.', ',', (string) round($feePercent, 2)) }}% dari pembayaran, jadi bisa sedikit berbeda dari tagihan Midtrans. Topup agen bukan omzet.</p>
+<p class="mb-6 text-sm text-slate-500">Laba = omzet - modal - biaya QRIS - komisi. Biaya QRIS dihitung {{ str_replace('.', ',', (string) round($feePercent, 2)) }}% dari pembayaran, jadi bisa sedikit berbeda dari tagihan Midtrans. Topup agen bukan omzet; biaya VA yang dibayar agen sudah mengurangi biaya Midtrans.</p>
 
 <h2 class="mb-3 text-lg font-bold">Per jenis produk</h2>
 <div class="table-wrap mb-8">
@@ -31,6 +31,20 @@
         </tbody>
     </table>
 </div>
+
+@if ($vas->isNotEmpty())
+    <h2 class="mb-3 text-lg font-bold">Topup Virtual Account</h2>
+    <div class="table-wrap mb-8">
+        <table class="table">
+            <thead><tr><th>Bank</th><th class="!text-right">Topup</th><th class="!text-right">Saldo masuk</th><th class="!text-right">Biaya dari agen</th><th class="!text-right">Biaya Midtrans</th><th class="!text-right">Selisih</th></tr></thead>
+            <tbody>
+            @foreach ($vas as $v)
+                <tr><td>{{ \App\Support\TopupSettings::bankName($v->bank) }}</td><td class="text-right">{{ $angka($v->c) }}</td><td class="text-right">{{ $angka($v->amount) }}</td><td class="text-right">{{ $angka($v->collected) }}</td><td class="text-right">{{ $angka($v->cost) }}</td><td class="text-right font-semibold {{ $v->collected < $v->cost ? 'text-red-700' : '' }}">{{ $angka($v->collected - $v->cost) }}</td></tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
+@endif
 
 <h2 class="mb-3 text-lg font-bold">Per hari</h2>
 <div class="table-wrap">

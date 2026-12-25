@@ -35,11 +35,15 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'pin_hash',
+        'pin_failed',
+        'pin_locked_until',
     ];
 
     protected $casts = [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'pin_locked_until' => 'datetime',
     ];
 
     /**

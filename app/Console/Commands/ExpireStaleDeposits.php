@@ -25,7 +25,10 @@ class ExpireStaleDeposits extends Command
     {
         $deposits = Deposits::query()
             ->where('status', 'pending')
-            ->where('created_at', '<=', now()->subMinutes($this->staleMinutes))
+            // VA berlaku 24 jam: tetap ditanyakan ke Midtrans tiap jam (callback bisa hilang).
+            ->where(fn ($q) => $q->whereNotNull('bank')
+                ->orWhere('created_at', '<=', now()->subMinutes($this->staleMinutes)))
+            ->orderBy('id')
             ->limit(100)
             ->get();
 
@@ -44,6 +47,12 @@ class ExpireStaleDeposits extends Command
 
             if ($deposit->status !== 'pending') {
                 $this->line("Deposit #{$deposit->id} ({$deposit->transaction_number}) status Midtrans: {$deposit->status}.");
+                continue;
+            }
+
+            // VA ditutup sendiri hanya kalau sudah lewat sehari dari batas bayarnya.
+            if ($deposit->bank !== null
+                && ($deposit->expires_at ?? $deposit->created_at->addDay())->addDay()->isFuture()) {
                 continue;
             }
 

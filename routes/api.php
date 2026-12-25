@@ -191,7 +191,7 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.access'])->group(function (
         Route::post('/transactions', [
             TransactionController::class,
             'store',
-        ])->middleware('throttle:20,1');
+        ])->middleware(['throttle:20,1', \App\Http\Middleware\RequireAgentPin::class . ':app']);
 
         Route::get('/transactions/{transaction}', [
             TransactionController::class,
@@ -257,6 +257,13 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.access'])->group(function (
                 DepositController::class,
                 'store',
             ])->middleware('throttle:10,1');
+
+            Route::get('/deposits/methods', [DepositController::class, 'methods']);
+
+            // PIN transaksi
+            Route::get('/pin', [\App\Http\Controllers\Web\PinController::class, 'status']);
+            Route::put('/pin', [\App\Http\Controllers\Web\PinController::class, 'update'])->middleware('throttle:10,1,pin');
+            Route::post('/pin/code', [\App\Http\Controllers\Web\PinController::class, 'sendCode'])->middleware('throttle:5,1,pinkode');
 
             Route::get('/deposits/{deposit}', [
                 DepositController::class,

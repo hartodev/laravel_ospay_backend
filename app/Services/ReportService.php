@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
  * Angka omzet dan laba. Tanggal memakai WIB, dihitung dari waktu pesanan dibuat.
  *
  * Laba = omzet - modal IAK - biaya QRIS - komisi agen - biaya QRIS topup.
+ * Topup VA: biaya Midtrans dikurangi biaya yang dibayar agen, jadi bisa minus (= untung).
  * Biaya QRIS adalah perkiraan (persentase di config/pasca.php), bukan tagihan resmi Midtrans.
  */
 class ReportService
@@ -59,7 +60,8 @@ class ReportService
         $topup = DB::table('deposits')->where('status', 'success')
             ->whereRaw('COALESCE(paid_at, created_at) >= ? AND COALESCE(paid_at, created_at) < ?', $range)
             ->selectRaw($this->day('COALESCE(paid_at, created_at)') . ' as d, SUM(amount) as n')
-            ->selectRaw('SUM(ROUND(amount * ?)) as fee', [$fee])->groupBy('d')->get();
+            ->selectRaw('SUM(CASE WHEN bank IS NULL THEN ROUND(amount * ?) ELSE CAST(fee_gateway AS SIGNED) - CAST(fee_admin AS SIGNED) - CAST(fee_service AS SIGNED) END) as fee', [$fee])
+            ->groupBy('d')->get();
 
         foreach ($komisi as $d => $n) {
             $days[$d]['komisi'] = (int) $n;
@@ -98,6 +100,15 @@ class ReportService
 
                 return $r;
             });
+    }
+
+    /** Topup VA yang berhasil: biaya dari agen dibanding biaya Midtrans. */
+    public function virtualAccounts(string $from, string $to)
+    {
+        return DB::table('deposits')->where('status', 'success')->whereNotNull('bank')
+            ->whereRaw('COALESCE(paid_at, created_at) >= ? AND COALESCE(paid_at, created_at) < ?', $this->bounds($from, $to))
+            ->selectRaw('bank, COUNT(*) as c, SUM(amount) as amount, SUM(fee_admin + fee_service) as collected, SUM(fee_gateway) as cost')
+            ->groupBy('bank')->orderByDesc('amount')->get();
     }
 
     public function transactions(string $from, string $to)

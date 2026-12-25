@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Deposits;
 use App\Models\User;
 use App\Services\Midtrans\CreateVaService;
+use App\Support\TopupSettings;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -16,6 +18,62 @@ class DepositService
         private WalletService $walletService,
         private CreateVaService $createVaService
     ) {}
+
+    /**
+     * Topup lewat Virtual Account. Agen membayar nominal + biaya, saldo masuk sebesar nominal.
+     *
+     * @param  array<string, mixed>  $setting
+     */
+    private function createVa(User $agent, int $amount, string $bank, array $setting): Deposits
+    {
+        if (! in_array($bank, TopupSettings::banks(), true)) {
+            throw ValidationException::withMessages(['method' => ['Bank ini sedang tidak tersedia. Pilih cara bayar lain.']]);
+        }
+
+        // Biaya dikunci di deposit: perubahan pengaturan tidak memengaruhi tagihan yang sudah dibuat.
+        $deposit = Deposits::create([
+            'user_id' => $agent->id,
+            'transaction_number' => 'DP-' . strtoupper(Str::random(12)),
+            'amount' => $amount,
+            'fee_admin' => (int) $setting['fee_admin'],
+            'fee_service' => (int) $setting['fee_service'],
+            'fee_gateway' => TopupSettings::gatewayFee(),
+            'total' => $amount + (int) $setting['fee_admin'] + (int) $setting['fee_service'],
+            'payment_method' => 'va',
+            'bank' => $bank,
+            'status' => 'pending',
+        ]);
+
+        try {
+            $response = $this->createVaService->getVaFor($deposit);
+            [$number, $biller] = CreateVaService::extractVa($response, $bank);
+
+            if ($number === null) {
+                throw new \RuntimeException('Balasan Midtrans tidak berisi nomor VA ' . $bank . '.');
+            }
+        } catch (Throwable $e) {
+            report($e);
+            $deposit->update(['status' => 'cancelled']);
+
+            throw ValidationException::withMessages([
+                'method' => ['Virtual Account ' . TopupSettings::bankName($bank) . ' gagal dibuat. Coba bank lain atau QRIS.'],
+            ]);
+        }
+
+        // expiry_time dari Midtrans memakai WIB.
+        $expires = filled($response['expiry_time'] ?? null)
+            ? Carbon::parse($response['expiry_time'], 'Asia/Jakarta')->setTimezone(config('app.timezone'))
+            : now()->addDay();
+
+        $deposit->update([
+            'va_number' => $number,
+            'biller_code' => $biller,
+            'expires_at' => $expires,
+            'midtrans_response' => $response,
+        ]);
+
+        return $deposit->fresh();
+    }
 
     /**
      * ================================================================
@@ -33,7 +91,7 @@ class DepositService
      * Kalau generate QRIS gagal, deposit langsung di-cancel supaya
      * tidak ada record "pending" yang menggantung tanpa QRIS.
      */
-    public function create(User $agent, int $amount): Deposits
+    public function create(User $agent, int $amount, string $method = 'qris', ?string $bank = null): Deposits
     {
         if (! $agent->isAgent()) {
             throw ValidationException::withMessages([
@@ -51,6 +109,19 @@ class DepositService
             throw ValidationException::withMessages([
                 'amount' => ['Nominal deposit tidak valid.'],
             ]);
+        }
+
+        $setting = TopupSettings::all();
+
+        if ($amount < $setting['min'] || $amount > $setting['max']) {
+            throw ValidationException::withMessages([
+                'amount' => ['Nominal topup Rp ' . number_format($setting['min'], 0, ',', '.')
+                    . ' sampai Rp ' . number_format($setting['max'], 0, ',', '.') . '.'],
+            ]);
+        }
+
+        if ($method === 'va') {
+            return $this->createVa($agent, $amount, (string) $bank, $setting);
         }
 
         $deposit = DB::transaction(function () use ($agent, $amount) {
@@ -126,7 +197,7 @@ class DepositService
             }
 
             // Jangan kreditkan kalau nominal di Midtrans tidak sama.
-            if ((int) round((float) ($result['gross_amount'] ?? 0)) !== (int) $deposit->amount) {
+            if ((int) round((float) ($result['gross_amount'] ?? 0)) !== $deposit->payable()) {
                 report(new \RuntimeException(
                     "Nominal Midtrans tidak cocok untuk deposit {$deposit->transaction_number}"
                 ));

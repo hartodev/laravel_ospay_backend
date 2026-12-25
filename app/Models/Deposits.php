@@ -18,7 +18,21 @@ class Deposits extends Model
             'amount' => 'integer',
             'midtrans_response' => 'array',
             'paid_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'fee_admin' => 'integer',
+            'fee_service' => 'integer',
+            'fee_gateway' => 'integer',
+            'total' => 'integer',
     ];
+
+    /** Biaya Midtrans yang sebenarnya tidak ditampilkan ke agen. */
+    protected $hidden = ['fee_gateway'];
+
+    /** Yang harus dibayar agen: nominal saldo + biaya. */
+    public function payable(): int
+    {
+        return (int) ($this->total ?? $this->amount);
+    }
     /*
     |--------------------------------------------------------------------------
     | Relationships

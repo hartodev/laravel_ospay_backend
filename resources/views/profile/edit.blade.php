@@ -20,5 +20,13 @@
         @include('partials.input', ['name' => 'password_confirmation', 'label' => 'Ulangi password baru', 'type' => 'password', 'required' => true])
         <button class="btn-primary">Ganti password</button>
     </form>
+
+    @if ($user->isAgent())
+        <div class="card p-6 space-y-3">
+            <h2 class="font-semibold">PIN transaksi</h2>
+            <p class="text-sm text-slate-500">{{ filled($user->pin_hash) ? 'PIN sudah aktif dan diminta setiap saldo dipakai.' : 'PIN belum dibuat. Tanpa PIN, saldo tidak bisa dipakai di web.' }}</p>
+            <a href="{{ route('agen.pin.edit') }}" class="btn-secondary inline-block">{{ filled($user->pin_hash) ? 'Ganti PIN' : 'Buat PIN' }}</a>
+        </div>
+    @endif
 </div>
 @endsection

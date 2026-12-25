@@ -24,6 +24,7 @@ class AdminReportController extends Controller
         return view('admin.reports.index', [
             'from' => $from, 'to' => $to,
             'types' => $report->byType($from, $to),
+            'vas' => $report->virtualAccounts($from, $to),
             'feePercent' => $report->fee() * 100,
         ] + $report->daily($from, $to));
     }
@@ -41,7 +42,7 @@ class AdminReportController extends Controller
         $data = $report->daily($from, $to);
         $book = new Spreadsheet;
 
-        $kolom = ['Transaksi sukses', 'Omzet', 'Modal IAK', 'Biaya QRIS (perkiraan)', 'Komisi agen', 'Topup agen', 'Biaya QRIS topup (perkiraan)', 'Laba (perkiraan)'];
+        $kolom = ['Transaksi sukses', 'Omzet', 'Modal IAK', 'Biaya QRIS (perkiraan)', 'Komisi agen', 'Topup agen', 'Biaya topup bersih (perkiraan)', 'Laba (perkiraan)'];
         $sheet = $book->getActiveSheet()->setTitle('Harian');
         $this->row($sheet, 1, ['Tanggal', ...$kolom]);
         $n = 2;

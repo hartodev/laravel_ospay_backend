@@ -17,6 +17,8 @@ class AdminLog extends Model
         'admin.agents.suspend' => 'Menonaktifkan agen',
         'admin.agents.activate' => 'Mengaktifkan agen',
         'admin.agents.correct' => 'Koreksi saldo',
+        'admin.agents.clear-pin' => 'Menghapus PIN agen',
+        'admin.topup.update' => 'Mengubah pengaturan topup',
         'admin.products.update' => 'Mengubah produk',
         'admin.products.sync' => 'Sync harga IAK',
         'admin.products.import' => 'Import pricelist',
@@ -93,6 +95,7 @@ class AdminLog extends Model
             $out[$k] = match (true) {
                 $v instanceof \Illuminate\Http\UploadedFile => 'file: ' . Str::limit($v->getClientOriginalName(), 80),
                 is_scalar($v) => is_string($v) ? Str::limit($v, 200) : $v,
+                is_array($v) && array_filter($v, 'is_scalar') === $v => Str::limit(implode(', ', $v), 200),
                 default => '(data)',
             };
         }

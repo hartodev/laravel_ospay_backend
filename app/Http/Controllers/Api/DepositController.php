@@ -35,6 +35,12 @@ class DepositController extends Controller
             ->paginate(15);
     }
 
+    /** GET /api/agen/deposits/methods : pilihan bayar, biaya, dan batas nominal. */
+    public function methods()
+    {
+        return response()->json(\App\Support\TopupSettings::methods());
+    }
+
     /**
      * Membuat top up wallet agen.
      *
@@ -49,15 +55,22 @@ class DepositController extends Controller
                 'integer',
                 'min:10000',
             ],
+            // Aplikasi lama tidak mengirim ini: tetap QRIS.
+            'method' => ['nullable', 'in:qris,va'],
+            'bank' => ['required_if:method,va', 'nullable', 'string', 'max:20'],
         ]);
+
+        $va = ($data['method'] ?? 'qris') === 'va';
 
         $deposit = $this->depositService->create(
             $request->user(),
-            (int) $data['amount']
+            (int) $data['amount'],
+            $va ? 'va' : 'qris',
+            $va ? $data['bank'] : null
         );
 
         return response()->json([
-            'message' => 'QRIS top up berhasil dibuat.',
+            'message' => $va ? 'Virtual Account berhasil dibuat.' : 'QRIS top up berhasil dibuat.',
 
             'deposit' => $deposit,
 

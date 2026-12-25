@@ -37,6 +37,8 @@
                 @endif
             </p>
 
+            @include('partials.pin')
+
             <div class="flex gap-3">
                 <button class="btn-primary px-6 py-3">
                     {{ auth()->user()->isAgent() ? 'Beli sekarang' : 'Lanjut bayar' }}

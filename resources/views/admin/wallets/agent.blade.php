@@ -37,6 +37,12 @@
             <a class="link" href="{{ route('admin.deposits.index', ['user' => $a->id]) }}">Semua deposit</a>
             <a class="link" href="{{ route('admin.mutations.index', ['user' => $a->id]) }}">Semua mutasi</a>
         </div>
+        <div class="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+            <span class="text-slate-500">PIN transaksi: <b>{{ filled($a->pin_hash) ? 'sudah dibuat' : 'belum dibuat' }}</b></span>
+            @if (filled($a->pin_hash))
+                <button form="hapus-pin" class="btn-secondary btn-sm">Hapus PIN</button>
+            @endif
+        </div>
     </div>
 
     <form method="POST" action="{{ route('admin.agents.correct', $a) }}" class="card p-5 text-sm"
@@ -62,6 +68,8 @@
         @foreach ($errors->all() as $e)<p class="mt-2 text-red-700">{{ $e }}</p>@endforeach
     </form>
 </div>
+
+<form id="hapus-pin" method="POST" action="{{ route('admin.agents.clear-pin', $a) }}" onsubmit="return confirm('Hapus PIN agen ini? Pastikan yang meminta memang pemilik akunnya.')">@csrf</form>
 
 <h2 class="mb-3 text-lg font-bold">Mutasi terakhir</h2>
 @include('admin.wallets._ledger')

@@ -71,7 +71,7 @@
             </div>
             <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
                 <li>✓ Beli tanpa daftar</li>
-                <li>✓ Bayar QRIS &amp; Virtual Account</li>
+                <li>✓ Bayar {{ \App\Support\TopupSettings::banks() ? 'QRIS & Virtual Account' : 'pakai QRIS' }}</li>
                 <li>✓ Status dicek otomatis</li>
                 <li>✓ Gagal? Dana dikembalikan</li>
             </ul>
@@ -149,7 +149,7 @@
             <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
                 <div class="text-3xl">👛</div>
                 <h3 class="mt-4 text-lg font-bold">Dompet &amp; deposit</h3>
-                <p class="mt-2 text-sm leading-relaxed text-slate-300">Isi saldo lewat Virtual Account, lalu transaksi kapan saja tanpa bayar satu per satu.</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-300">Isi saldo lewat {{ \App\Support\TopupSettings::banks() ? 'QRIS atau Virtual Account' : 'QRIS' }}, lalu transaksi kapan saja tanpa bayar satu per satu.</p>
             </div>
             <div class="rounded-2xl border border-brand-500/40 bg-brand-500/15 p-6">
                 <div class="text-3xl">👥</div>
@@ -191,7 +191,7 @@
     <div class="mx-auto max-w-3xl px-5">
         <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">Pertanyaan umum</h2>
         <div class="mt-8 space-y-3">
-            <details class="card group px-5 py-4"><summary class="flex cursor-pointer list-none items-center justify-between font-semibold text-slate-900">Bayarnya pakai apa?<span class="text-xl text-brand-700 transition group-open:rotate-45">+</span></summary><p class="mt-3 text-sm leading-relaxed text-slate-600">Pembeli umum bayar lewat QRIS. Agen memakai saldo dompet yang diisi lewat deposit Virtual Account.</p></details>
+            <details class="card group px-5 py-4"><summary class="flex cursor-pointer list-none items-center justify-between font-semibold text-slate-900">Bayarnya pakai apa?<span class="text-xl text-brand-700 transition group-open:rotate-45">+</span></summary><p class="mt-3 text-sm leading-relaxed text-slate-600">Pembeli umum bayar lewat QRIS. Agen memakai saldo dompet yang diisi lewat {{ \App\Support\TopupSettings::banks() ? 'QRIS atau Virtual Account' : 'QRIS' }}.</p></details>
             <details class="card group px-5 py-4"><summary class="flex cursor-pointer list-none items-center justify-between font-semibold text-slate-900">Kalau transaksi gagal?<span class="text-xl text-brand-700 transition group-open:rotate-45">+</span></summary><p class="mt-3 text-sm leading-relaxed text-slate-600">Dana dikembalikan otomatis: ke saldo untuk agen, atau lewat refund untuk pembayaran pembeli.</p></details>
             <details class="card group px-5 py-4"><summary class="flex cursor-pointer list-none items-center justify-between font-semibold text-slate-900">Format nomor tujuan?<span class="text-xl text-brand-700 transition group-open:rotate-45">+</span></summary><p class="mt-3 text-sm leading-relaxed text-slate-600">Pulsa dan data: 08xxxxxxxx (10-13 digit, +62 otomatis disesuaikan). Token PLN prabayar: nomor meter 11 digit.</p></details>
             <details class="card group px-5 py-4"><summary class="flex cursor-pointer list-none items-center justify-between font-semibold text-slate-900">Apa bedanya akun pembeli dan agen?<span class="text-xl text-brand-700 transition group-open:rotate-45">+</span></summary><p class="mt-3 text-sm leading-relaxed text-slate-600">Agen mendapat harga agen, dompet saldo, sub-user, dan komisi. Pembeli membeli dengan harga umum.</p></details>

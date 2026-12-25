@@ -16,6 +16,11 @@ class Handler extends ExceptionHandler
         'current_password',
         'password',
         'password_confirmation',
+        'pin',
+        'current_pin',
+        'new_pin',
+        'new_pin_confirmation',
+        'email_code',
     ];
 
     /**

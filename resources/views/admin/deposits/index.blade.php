@@ -27,8 +27,8 @@
                 <td class="whitespace-nowrap">{{ $d->created_at->timezone($tz)->format('d M Y H:i') }}@if ($d->paid_at)<div class="text-xs text-slate-500">dibayar {{ $d->paid_at->timezone($tz)->format('d M H:i') }}</div>@endif</td>
                 <td>@if ($d->user)<a class="link" href="{{ route('admin.agents.show', $d->user) }}">{{ $d->user->storeLabel() }}</a><div class="text-xs text-slate-500">{{ $d->user->name }}</div>@else - @endif</td>
                 <td>{{ $d->transaction_number }}</td>
-                <td class="uppercase">{{ $d->payment_method }}</td>
-                <td class="text-right whitespace-nowrap font-semibold">{{ $rp($d->amount) }}</td>
+                <td>{{ $d->bank ? 'VA ' . \App\Support\TopupSettings::bankName($d->bank) : strtoupper($d->payment_method) }}@if ($d->bank && $d->va_number)<div class="text-xs text-slate-500">{{ $d->biller_code ? $d->biller_code . ' / ' : '' }}{{ $d->va_number }}</div>@endif</td>
+                <td class="text-right whitespace-nowrap font-semibold">{{ $rp($d->amount) }}@if ($d->payable() !== $d->amount)<div class="text-xs font-normal text-slate-500">dibayar {{ $rp($d->payable()) }}</div>@endif</td>
                 <td>@include('partials.badge', ['status' => $d->status])</td>
                 <td class="text-right">
                     @if ($d->status !== 'success')

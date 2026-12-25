@@ -46,6 +46,7 @@
                     @if ($bill['payment'] === 'wallet') Pembayaran dipotong dari saldo wallet Anda. @else Setelah klik bayar, Anda mendapat QRIS dengan nominal {{ $rp($bill['total']) }}. @endif
                     Berlaku {{ (int) ceil($bill['expires_in_seconds'] / 60) }} menit.
                 </p>
+                @include('partials.pin')
                 <button class="btn-primary w-full py-3 text-base">{{ $bill['payment'] === 'wallet' ? 'Bayar ' . $rp($bill['total']) : 'Lanjut bayar ' . $rp($bill['total']) }}</button>
             </form>
         @endif

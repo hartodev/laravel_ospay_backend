@@ -30,6 +30,7 @@
                 ['Produk & Harga', 'admin.products.index', 'admin.products.*', 'tag'],
                 ['Aturan Komisi', 'admin.commissions.index', 'admin.commissions.*', 'coins'],
                 ['Antrean Refund' . ($refundOpen ? " ({$refundOpen})" : ''), 'admin.refunds.index', 'admin.refunds.*', 'receipt'],
+                ['Pengaturan Topup', 'admin.topup.edit', 'admin.topup.*', 'wallet'],
                 ['Konten Aplikasi', 'admin.content.index', 'admin.content.*', 'globe'],
                 ['Logo & Ikon', 'admin.content.logo', 'admin.content.logo*', 'image'],
                 ['Tema Warna', 'admin.theme.edit', 'admin.theme.*', 'palette'],
@@ -43,6 +44,7 @@
                 ['Deposit', 'agen.deposits.index', 'agen.deposits.*', 'download'],
                 ['Sub-user', 'agen.sub-users.index', 'agen.sub-users.*', 'users'],
                 ['Komisi', 'agen.commissions', 'agen.commissions', 'coins'],
+                ['PIN Transaksi', 'agen.pin.edit', 'agen.pin.*', 'wallet'],
             ],
             default => [
                 ['Dashboard', 'dashboard', 'dashboard', 'home'],

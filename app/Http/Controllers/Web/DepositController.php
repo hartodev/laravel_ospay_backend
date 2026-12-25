@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Deposits;
 use App\Services\DepositService;
+use App\Support\TopupSettings;
 use Illuminate\Http\Request;
 
 class DepositController extends Controller
@@ -20,7 +21,7 @@ class DepositController extends Controller
 
     public function create()
     {
-        return view('agen.deposits.create');
+        return view('agen.deposits.create', ['topup' => TopupSettings::methods()]);
     }
 
     /**
@@ -30,13 +31,16 @@ class DepositController extends Controller
     {
         $data = $request->validate([
             'amount' => ['required', 'integer', 'min:10000'],
+            // qris, atau kode bank: bri, bni, mandiri, cimb
+            'method' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $deposit = $this->depositService->create($request->user(), (int) $data['amount']);
+        $bank = in_array($data['method'] ?? 'qris', ['qris', ''], true) ? null : $data['method'];
+        $deposit = $this->depositService->create($request->user(), (int) $data['amount'], $bank ? 'va' : 'qris', $bank);
 
         return redirect()
             ->route('agen.deposits.show', $deposit)
-            ->with('success', 'QRIS top up berhasil dibuat.');
+            ->with('success', $bank ? 'Virtual Account berhasil dibuat.' : 'QRIS top up berhasil dibuat.');
     }
 
     public function show(Request $request, Deposits $deposit)

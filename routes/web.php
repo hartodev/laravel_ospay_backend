@@ -177,12 +177,12 @@ Route::middleware(['tenant', 'auth:sanctum', \Laravel\Sanctum\Http\Middleware\Au
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::get('/tagihan', [\App\Http\Controllers\Web\PascaController::class, 'index'])->name('pasca.index');
         Route::post('/tagihan/cek', [\App\Http\Controllers\Web\PascaController::class, 'inquiry'])->middleware('throttle:20,1')->name('pasca.inquiry');
-        Route::post('/tagihan/bayar', [\App\Http\Controllers\Web\PascaController::class, 'checkout'])->middleware('throttle:10,1')->name('pasca.checkout');
+        Route::post('/tagihan/bayar', [\App\Http\Controllers\Web\PascaController::class, 'checkout'])->middleware(['throttle:10,1', \App\Http\Middleware\RequireAgentPin::class])->name('pasca.checkout');
         Route::get('/tagihan/{uuid}', [\App\Http\Controllers\Web\PascaController::class, 'bill'])->where('uuid', '[0-9a-fA-F\-]{36}')->name('pasca.bill');
 
         Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
         Route::get('/transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
-        Route::post('/transactions', [TransactionController::class, 'store'])->middleware('throttle:20,1,beli')->name('transactions.store');
+        Route::post('/transactions', [TransactionController::class, 'store'])->middleware(['throttle:20,1,beli', \App\Http\Middleware\RequireAgentPin::class])->name('transactions.store');
         Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
         Route::post('/transactions/{transaction}/refresh', [TransactionController::class, 'refresh'])->name('transactions.refresh');
     });
@@ -194,6 +194,9 @@ Route::middleware(['tenant', 'auth:sanctum', \Laravel\Sanctum\Http\Middleware\Au
     */
     Route::middleware(WebCheckRole::class.':agen')->prefix('agen')->name('agen.')->group(function () {
         Route::get('/wallet', [WalletController::class, 'show'])->name('wallet');
+        Route::get('/pin', [\App\Http\Controllers\Web\PinController::class, 'edit'])->name('pin.edit');
+        Route::put('/pin', [\App\Http\Controllers\Web\PinController::class, 'update'])->middleware('throttle:10,1,pin')->name('pin.update');
+        Route::post('/pin/code', [\App\Http\Controllers\Web\PinController::class, 'sendCode'])->middleware('throttle:5,1,pinkode')->name('pin.code');
 
         Route::get('/deposits', [DepositController::class, 'index'])->name('deposits.index');
         Route::get('/deposits/create', [DepositController::class, 'create'])->name('deposits.create');
@@ -226,6 +229,9 @@ Route::middleware(['tenant', 'auth:sanctum', \Laravel\Sanctum\Http\Middleware\Au
         Route::get('/mutations', [\App\Http\Controllers\Web\AdminWalletController::class, 'mutations'])->name('mutations.index');
         Route::get('/agents/{user}', [\App\Http\Controllers\Web\AdminWalletController::class, 'agent'])->name('agents.show');
         Route::post('/agents/{user}/correct', [\App\Http\Controllers\Web\AdminWalletController::class, 'correct'])->middleware('throttle:10,1,koreksi')->name('agents.correct');
+        Route::get('/topup', [\App\Http\Controllers\Web\AdminTopupController::class, 'edit'])->name('topup.edit');
+        Route::put('/topup', [\App\Http\Controllers\Web\AdminTopupController::class, 'update'])->name('topup.update');
+        Route::post('/agents/{user}/clear-pin', [\App\Http\Controllers\Web\AdminTopupController::class, 'clearPin'])->name('agents.clear-pin');
         Route::get('/reports', [\App\Http\Controllers\Web\AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export', [\App\Http\Controllers\Web\AdminReportController::class, 'export'])->middleware('throttle:10,1,ekspor')->name('reports.export');
         Route::get('/logs', [\App\Http\Controllers\Web\AdminReportController::class, 'logs'])->name('logs.index');

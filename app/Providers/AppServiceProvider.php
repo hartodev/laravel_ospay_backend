@@ -22,5 +22,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Transactions::observe(TransactionNotificationObserver::class);
+        \App\Models\Deposits::observe(\App\Observers\DepositNotificationObserver::class);
     }
 }

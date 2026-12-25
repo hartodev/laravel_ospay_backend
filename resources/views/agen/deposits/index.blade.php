@@ -15,7 +15,7 @@
         <a href="{{ route('agen.deposits.show', $d) }}" class="card group flex items-center gap-4 p-4 transition hover:border-brand-300 hover:shadow-lg hover:shadow-brand-500/10">
             <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">@include('partials.icon', ['name' => 'download', 'class' => 'size-6'])</span>
             <span class="min-w-0 flex-1">
-                <span class="block font-semibold text-slate-900">Top up saldo</span>
+                <span class="block font-semibold text-slate-900">Top up lewat {{ $d->bank ? 'VA ' . \App\Support\TopupSettings::bankName($d->bank) : 'QRIS' }}</span>
                 <span class="block truncate font-mono text-xs text-slate-500">{{ $d->transaction_number }}</span>
                 <span class="block text-xs text-slate-400">{{ $d->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</span>
             </span>
