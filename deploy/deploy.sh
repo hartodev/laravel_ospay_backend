@@ -5,13 +5,14 @@
 set -u
 APP=${APP:-/var/www/laravel_ospay_backend}
 WEB=www-data
-CABANG=${CABANG:-main}
 art() { sudo -u "$WEB" env HOME=/tmp php "$APP/artisan" "$@"; }
 G() { sudo git -c safe.directory="$APP" -C "$APP" "$@"; }
 berhenti() { echo "BERHENTI: $*"; exit 1; }
 
 [ -f "$APP/artisan" ] || berhenti "folder Laravel tidak ada di $APP"
 sudo -v || berhenti "sudo gagal"
+# Cabang mengikuti yang dipakai server, kecuali ditentukan lewat CABANG=nama.
+CABANG=${CABANG:-$(G rev-parse --abbrev-ref HEAD)}
 UBAH=$(G status --porcelain | wc -l)
 [ "$UBAH" = 0 ] || berhenti "ada $UBAH file di server yang belum di-commit. git pull bisa menimpanya. Samakan dulu dengan git."
 
