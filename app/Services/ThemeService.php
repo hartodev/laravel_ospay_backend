@@ -2,25 +2,16 @@
 
 namespace App\Services;
 
-use App\Models\AppSetting;
-use Throwable;
-
+/** Hitungan warna tema. */
 class ThemeService
 {
     public const DEFAULT_PRIMARY   = '#1E5BFF';
     public const DEFAULT_SECONDARY = '#0B2A8A';
 
-    /** Tema aktif dari database (fallback ke default kalau tabel belum ada). */
+    /** Warna bawaan. Warna yang diatur superadmin dipasang oleh ThemeCss. */
     public static function current(): array
     {
-        try {
-            return self::palette(
-                AppSetting::get('theme.primary'),
-                AppSetting::get('theme.secondary')
-            ) + ['version' => (int) AppSetting::get('theme.version', 1)];
-        } catch (Throwable $e) {
-            return self::palette() + ['version' => 0];
-        }
+        return self::palette() + ['version' => 0];
     }
 
     public static function palette(?string $primary = null, ?string $secondary = null): array

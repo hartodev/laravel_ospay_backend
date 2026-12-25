@@ -76,6 +76,10 @@ class PortalController extends Controller
 
         $remember = $request->boolean('remember');
 
+        if ($user->isSuperAdmin() && filled($user->two_factor_secret)) {
+            return \App\Http\Controllers\Web\TwoFactorController::start($request, $user, $remember);
+        }
+
         // Superadmin & user umum (tidak terdaftar di agen mana pun): sesi di domain utama.
         if ($user->isSuperAdmin() || ($user->isUser() && ! $user->parent_agent_id)) {
             Auth::guard('web')->login($user, $remember);

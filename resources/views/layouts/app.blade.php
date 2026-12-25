@@ -28,14 +28,19 @@
                 ['Pelanggan', 'admin.customers.index', 'admin.customers.*', 'users'],
                 ['Mutasi Saldo', 'admin.mutations.index', 'admin.mutations.*', 'wallet'],
                 ['Laporan', 'admin.reports.index', 'admin.reports.*', 'grid'],
+                ['Rekonsiliasi', 'admin.recon.index', 'admin.recon.*', 'coins'],
                 ['Produk & Harga', 'admin.products.index', 'admin.products.*', 'tag'],
                 ['Aturan Komisi', 'admin.commissions.index', 'admin.commissions.*', 'coins'],
                 ['Antrean Refund' . ($refundOpen ? " ({$refundOpen})" : ''), 'admin.refunds.index', 'admin.refunds.*', 'receipt'],
                 ['Komplain' . ($complaintOpen ? " ({$complaintOpen})" : ''), 'admin.complaints.index', 'admin.complaints.*', 'chat'],
+                ['Pengumuman', 'admin.announcements.index', 'admin.announcements.*', 'chat'],
+                ['Pengaturan', 'admin.settings.edit', 'admin.settings.*', 'grid'],
                 ['Pengaturan Topup', 'admin.topup.edit', 'admin.topup.*', 'wallet'],
                 ['Konten Aplikasi', 'admin.content.index', 'admin.content.*', 'globe'],
                 ['Logo & Ikon', 'admin.content.logo', 'admin.content.logo*', 'image'],
                 ['Tema Warna', 'admin.theme.edit', 'admin.theme.*', 'palette'],
+                ['Tim Admin', 'admin.admins.index', 'admin.admins.*', 'users'],
+                ['Keamanan Akun', 'admin.security.show', 'admin.security.*', 'eye'],
                 ['Log Aktivitas', 'admin.logs.index', 'admin.logs.*', 'receipt'],
             ],
             $u->isAgent() => [
@@ -59,7 +64,11 @@
             ],
         };
 
+        // Admin terbatas hanya melihat menu yang boleh dibuka.
+        $menu = array_filter($menu, fn ($m) => \App\Support\AdminScope::allows($u, $m[1]));
+
         $icons = [
+            'eye' => 'M12 3 4 6v6c0 4.5 3.2 8.2 8 9 4.8-.8 8-4.5 8-9V6l-8-3Zm-3 9 2 2 4-4',
             'star' => 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z',
             'chat' => 'M4 5h16v11H9l-5 4V5Zm4 4h8M8 12h5',
             'home' => 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z',
@@ -162,7 +171,9 @@
         $tabs = $u->isSuperAdmin()
             ? [
                 ['Beranda', 'dashboard', 'dashboard', 'home'],
-                ['Agen', 'admin.agents.index', 'admin.*', 'users'],
+                $u->admin_scope === 'cs'
+                    ? ['Transaksi', 'admin.transactions.index', 'admin.*', 'receipt']
+                    : ['Agen', 'admin.agents.index', 'admin.*', 'users'],
                 ['Akun', 'profile.edit', 'profile.*', 'users'],
             ]
             : [

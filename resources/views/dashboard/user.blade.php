@@ -2,6 +2,7 @@
 @section('title', 'Dashboard')
 
 @section('content')
+@include('partials.announcement')
 {{-- Kartu sapaan + shortcut, seperti header Beranda mobile untuk user biasa --}}
 <section class="card mb-8 overflow-hidden">
     <div class="p-6 sm:p-8">

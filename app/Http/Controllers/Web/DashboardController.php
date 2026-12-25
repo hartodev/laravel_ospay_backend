@@ -18,6 +18,10 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
+        if ($user->admin_scope === 'cs') {
+            return redirect()->route('admin.complaints.index');
+        }
+
         if ($user->isSuperAdmin()) {
             // Awal hari ini menurut WIB, diubah ke zona waktu penyimpanan.
             $today = now(config('app.display_timezone', 'Asia/Jakarta'))->startOfDay()->setTimezone(config('app.timezone'));
@@ -28,6 +32,7 @@ class DashboardController extends Controller
             return view('dashboard.superadmin', [
                 'days' => $mingguan['days'],
                 'today' => $mingguan['days'][$hariIni],
+                'reconOpen' => \App\Models\ReconIssue::where('status', 'open')->count(),
                 'trxStuck' => Transactions::where('status', 'pending')->where('payment_status', 'paid')->count(),
                 'trxFailedToday' => Transactions::where('created_at', '>=', $today)->where('status', 'failed')->count(),
                 'walletTotal' => (int) \App\Models\Wallets::sum('balance'),
@@ -41,7 +46,7 @@ class DashboardController extends Controller
                 'refundOpenAmount' => (int) Transactions::where('payment_method', 'midtrans')
                     ->whereIn('refund_status', ['pending', 'failed', 'processing'])->sum('refund_amount'),
                 'iakBalance' => \Illuminate\Support\Facades\Cache::get('iak.balance'),
-                'iakLow' => (int) config('iak.low_balance', 100000),
+                'iakLow' => \App\Support\SystemSettings::all()['iak_low_balance'],
                 'trxToday' => Transactions::where('created_at', '>=', $today)->count(),
                 'trxSuccessToday' => Transactions::where('created_at', '>=', $today)
                     ->where('status', 'success')->count(),

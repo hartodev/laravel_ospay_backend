@@ -363,6 +363,15 @@ class AuthController extends Controller
             ]);
         }
 
+        // Superadmin dengan 2FA: API juga wajib mengirim kodenya.
+        if ($user->isSuperAdmin() && filled($user->two_factor_secret)) {
+            if (! $request->filled('otp')) {
+                throw ValidationException::withMessages(['otp' => ['Akun ini memakai verifikasi dua langkah. Masuk lewat web.']]);
+            }
+
+            app(\App\Services\TwoFactorService::class)->verify($user, (string) $request->input('otp'), 'otp');
+        }
+
         /*
          * Token dibuat setelah status lolos.
          */

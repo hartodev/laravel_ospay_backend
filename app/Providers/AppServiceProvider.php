@@ -21,6 +21,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Token aplikasi yang lama tidak dipakai tidak berlaku lagi (menu Pengaturan).
+        \Laravel\Sanctum\Sanctum::authenticateAccessTokensUsing(
+            fn ($token, bool $valid) => $valid && \App\Support\SystemSettings::tokenAlive($token)
+        );
+
         Transactions::observe(TransactionNotificationObserver::class);
         \App\Models\Deposits::observe(\App\Observers\DepositNotificationObserver::class);
     }

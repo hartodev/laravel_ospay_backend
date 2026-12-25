@@ -56,6 +56,11 @@ class CheckRole
             ], 403);
         }
 
+        // Admin terbatas hanya memakai web, yang haknya diperiksa per halaman.
+        if ($user->isSuperAdmin() && filled($user->admin_scope)) {
+            return response()->json(['message' => 'Admin terbatas hanya bisa memakai web.'], 403);
+        }
+
         return $next($request);
     }
 }

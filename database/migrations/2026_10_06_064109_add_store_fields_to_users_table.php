@@ -33,7 +33,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['store_name', 'subdomain', 'phone', 'role', 'status']);
+            // phone, role, dan status milik tabel users yang asli: jangan ikut dibuang.
+            $table->dropColumn('store_name');
         });
     }
 };

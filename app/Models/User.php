@@ -35,6 +35,9 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery',
+        'two_factor_step',
         'pin_hash',
         'pin_failed',
         'pin_locked_until',
@@ -45,6 +48,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'pin_locked_until' => 'datetime',
             'closed_at' => 'datetime',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery' => 'array',
     ];
 
     /**

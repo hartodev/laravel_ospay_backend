@@ -213,6 +213,8 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.access'])->group(function (
         Route::post('/favorites', [\App\Http\Controllers\Web\FavoriteController::class, 'store'])->middleware('throttle:30,1,favorit');
         Route::delete('/favorites/{favorite}', [\App\Http\Controllers\Web\FavoriteController::class, 'destroy']);
 
+        Route::get('/announcements', [\App\Http\Controllers\Web\AnnouncementController::class, 'api']);
+
         // Hapus akun
         Route::get('/account/close', [\App\Http\Controllers\Web\AccountClosureController::class, 'status']);
         Route::post('/account/close', [\App\Http\Controllers\Web\AccountClosureController::class, 'destroy'])->middleware('throttle:5,1,tutup');

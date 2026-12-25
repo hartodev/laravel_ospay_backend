@@ -11,7 +11,7 @@ use Throwable;
 /**
  * Cek saldo deposit IAK (dipakai bersama aplikasi lain), simpan hasilnya untuk
  * ditampilkan di dashboard superadmin, dan catat peringatan kalau di bawah batas.
- * Batas diatur lewat IAK_LOW_BALANCE di .env (default 100000).
+ * Batas diatur di menu Pengaturan. Selama belum disimpan, IAK_LOW_BALANCE di .env yang dipakai.
  */
 class CheckIakBalance extends Command
 {
@@ -41,7 +41,7 @@ class CheckIakBalance extends Command
         }
 
         $balance = (int) $data['balance'];
-        $limit = (int) config('iak.low_balance', 100000);
+        $limit = \App\Support\SystemSettings::all()['iak_low_balance'];
 
         Cache::put('iak.balance', [
             'balance' => $balance,

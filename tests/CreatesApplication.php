@@ -16,6 +16,13 @@ trait CreatesApplication
 
         $app->make(Kernel::class)->bootstrap();
 
+        // Test mengosongkan database. Kalau bukan database memori, berhenti sebelum ada yang terhapus.
+        $db = $app['config']->get('database.default');
+
+        if ($db !== 'sqlite' || $app['config']->get('database.connections.sqlite.database') !== ':memory:') {
+            throw new \RuntimeException("Test dibatalkan: memakai database {$db}, bukan memori. Jalankan php artisan config:clear.");
+        }
+
         return $app;
     }
 }

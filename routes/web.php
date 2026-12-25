@@ -98,6 +98,10 @@ Route::domain($mainDomain)->group(function () {
         Route::post('/login', [PortalController::class, 'login'])
             ->middleware('throttle:login')->name('login.store');
 
+        // Superadmin dengan 2FA: password dulu, lalu kode dari HP.
+        Route::get('/login/kode', [\App\Http\Controllers\Web\TwoFactorController::class, 'challenge'])->name('login.2fa');
+        Route::post('/login/kode', [\App\Http\Controllers\Web\TwoFactorController::class, 'verify'])->middleware('throttle:10,1,kode2fa')->name('login.2fa.verify');
+
         // Jalur opsional "cari toko": isi subdomain -> halaman login toko.
         Route::post('/login/toko', [PortalController::class, 'redirectToStore'])
             ->middleware('throttle:login')->name('login.go');
@@ -233,7 +237,25 @@ Route::middleware(['tenant', 'auth:sanctum', \Laravel\Sanctum\Http\Middleware\Au
     | SUPERADMIN ONLY  (/admin/...)
     |----------------------------------------------------------------------
     */
-    Route::middleware([WebCheckRole::class.':superadmin', \App\Http\Middleware\LogAdminAction::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware([WebCheckRole::class.':superadmin', \App\Http\Middleware\LogAdminAction::class, \App\Http\Middleware\CheckAdminScope::class])->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/keamanan', [\App\Http\Controllers\Web\TwoFactorController::class, 'show'])->name('security.show');
+        Route::post('/keamanan', [\App\Http\Controllers\Web\TwoFactorController::class, 'enable'])->middleware('throttle:10,1,2fa')->name('security.enable');
+        Route::delete('/keamanan', [\App\Http\Controllers\Web\TwoFactorController::class, 'disable'])->middleware('throttle:10,1,2fa')->name('security.disable');
+
+        Route::get('/tim', [\App\Http\Controllers\Web\AdminTeamController::class, 'index'])->name('admins.index');
+        Route::post('/tim', [\App\Http\Controllers\Web\AdminTeamController::class, 'store'])->middleware('throttle:10,1,tim')->name('admins.store');
+        Route::put('/tim/{user}', [\App\Http\Controllers\Web\AdminTeamController::class, 'update'])->middleware('throttle:10,1,tim')->name('admins.update');
+
+        Route::get('/pengaturan', [\App\Http\Controllers\Web\AdminSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/pengaturan', [\App\Http\Controllers\Web\AdminSettingController::class, 'update'])->name('settings.update');
+
+        Route::get('/pengumuman', [\App\Http\Controllers\Web\AnnouncementController::class, 'index'])->name('announcements.index');
+        Route::post('/pengumuman', [\App\Http\Controllers\Web\AnnouncementController::class, 'store'])->middleware('throttle:5,1,umum')->name('announcements.store');
+        Route::delete('/pengumuman/{announcement}', [\App\Http\Controllers\Web\AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+
+        Route::get('/rekonsiliasi', [\App\Http\Controllers\Web\AdminReconController::class, 'index'])->name('recon.index');
+        Route::post('/rekonsiliasi', [\App\Http\Controllers\Web\AdminReconController::class, 'run'])->middleware('throttle:3,1,rekon')->name('recon.run');
+        Route::post('/rekonsiliasi/{issue}/selesai', [\App\Http\Controllers\Web\AdminReconController::class, 'done'])->name('recon.done');
         Route::get('/agents', [AdminAgentController::class, 'index'])->name('agents.index');
         Route::get('/transactions', [\App\Http\Controllers\Web\AdminTransactionController::class, 'index'])->name('transactions.index');
         Route::get('/transactions/{transaction}', [\App\Http\Controllers\Web\AdminTransactionController::class, 'show'])->name('transactions.show');

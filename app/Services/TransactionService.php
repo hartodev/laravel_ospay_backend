@@ -56,6 +56,24 @@ class TransactionService
         return $this->checkStatusService->check((string) $transaction->ref_id);
     }
 
+    /** Untuk rekonsiliasi: status menurut IAK (success / failed), null kalau belum pasti. Tidak mengubah apa pun. */
+    public function supplierStatus(Transactions $transaction): ?string
+    {
+        $response = $this->checkIak($transaction);
+
+        if ($this->isIakRequestError($transaction, $response)) {
+            throw new \RuntimeException('Permintaan cek status ditolak IAK.');
+        }
+
+        if ($this->isIakNotFound($transaction, $response)) {
+            return null;
+        }
+
+        $status = $this->normalizeIakStatus($response, $transaction);
+
+        return in_array($status, ['success', 'failed'], true) ? $status : null;
+    }
+
     protected function isPasca(Transactions $transaction): bool
     {
         return ! empty($transaction->iak_tr_id) || $transaction->product?->category === 'postpaid';

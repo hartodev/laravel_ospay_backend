@@ -11,6 +11,12 @@
     @if ($iakRendah) &mdash; <b>hampir habis, segera isi saldo IAK.</b> @endif
 </div>
 @endif
+@if (blank(auth()->user()->two_factor_secret))
+<a href="{{ route('admin.security.show') }}" class="mb-4 block rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:border-amber-400"><b>Akun ini belum memakai verifikasi dua langkah.</b> Nyalakan sekarang &rarr;</a>
+@endif
+@if ($reconOpen > 0)
+<a href="{{ route('admin.recon.index') }}" class="mb-4 block rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 hover:border-red-400"><b>{{ $reconOpen }} catatan tidak cocok</b> dengan Midtrans, IAK, atau mutasi saldo. Periksa &rarr;</a>
+@endif
 @if (($refundOpen ?? 0) > 0)
 <a href="{{ route('admin.refunds.index') }}"
    class="mb-4 block rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 hover:border-red-400">

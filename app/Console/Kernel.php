@@ -38,6 +38,8 @@ class Kernel extends ConsoleKernel
         $schedule->command(ExpireStaleDeposits::class)->hourly()->withoutOverlapping();
         // Backup database setiap hari ke storage/app/cadangan.
         $schedule->command('ospay:backup')->dailyAt('02:00')->withoutOverlapping();
+        $schedule->command('ospay:prune-tokens')->dailyAt('02:30');
+        $schedule->command('ospay:rekon')->dailyAt('04:00')->withoutOverlapping();
         // Sinkron harian hanya bila IAK_PRODUCTION=true; daftar harga sandbox tidak boleh menimpa harga nyata.
         $schedule->command(SyncPriceList::class)->dailyAt('03:00')->withoutOverlapping()->when(fn () => (bool) config('iak.is_production'));
         // Setelah sinkron harga modal: produk baru / modal naik otomatis dapat harga jual yang masih beruntung.
