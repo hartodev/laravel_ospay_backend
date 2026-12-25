@@ -48,6 +48,12 @@ class User extends Authenticatable
      */
     protected static function booted(): void
     {
+        // Begitu diaktifkan (web atau API), tanda "ditolak" dihapus.
+        static::updating(function (User $user) {
+            if ($user->status === 'active' && $user->rejected_at !== null) {
+                $user->rejected_at = null;
+            }
+        });
         static::creating(function (User $user) {
             if ($user->role === 'agen') {
                 if (blank($user->store_name)) {

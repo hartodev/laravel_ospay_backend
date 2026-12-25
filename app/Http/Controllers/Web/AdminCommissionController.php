@@ -27,7 +27,21 @@ class AdminCommissionController extends Controller
             ->whereNotIn('id', Commissions::select('transaction_id'))
             ->count();
 
+        $fee = app(\App\Services\ReportService::class)->fee();
+        $umum = CommissionRule::active()->whereNull('product_id')->first();
+        $rugi = 0;
+
+        if ($umum) {
+            // Produk yang laba OSPay-nya minus setelah biaya QRIS dan komisi umum.
+            $komisi = $umum->type === 'percentage' ? 'ROUND(price_user * ? / 100)' : '?';
+            $rugi = Products::sellable()->where('category', 'prepaid')->whereColumn('price_user', '>', 'base_price')
+                ->whereRaw("price_user - base_price - ROUND(price_user * ?) < LEAST({$komisi}, price_user - base_price)", [$fee, (float) $umum->value])
+                ->count();
+        }
+
         return view('admin.commissions.index', [
+            'fee' => $fee,
+            'rugi' => $rugi,
             'rules' => CommissionRule::with('product')
                 ->orderBy('product_id')
                 ->orderByDesc('id')

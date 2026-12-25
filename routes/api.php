@@ -305,7 +305,7 @@ Route::middleware(['tenant', 'auth:sanctum', 'tenant.access'])->group(function (
     |
     */
 
-    Route::middleware('role:superadmin')
+    Route::middleware(['role:superadmin', \App\Http\Middleware\LogAdminAction::class])
         ->prefix('admin')
         ->group(function () {
 

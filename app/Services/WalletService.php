@@ -13,6 +13,41 @@ class WalletService
         private WalletLedgerService $walletLedgerService
     ) {}
 
+    /** Koreksi saldo oleh superadmin. Positif = tambah, negatif = kurang. Saldo yang sedang ditahan tidak bisa diambil. */
+    public function adjust(User $agent, int $amount, string $referenceType, int $referenceId, string $description): Wallets
+    {
+        return DB::transaction(function () use ($agent, $amount, $referenceType, $referenceId, $description) {
+            $wallet = Wallets::where('user_id', $agent->id)->lockForUpdate()->first();
+
+            if (! $wallet || $amount === 0) {
+                throw ValidationException::withMessages(['amount' => ['Saldo agen belum tersedia atau nominal kosong.']]);
+            }
+
+            $before = (int) $wallet->balance;
+
+            if ($amount < 0 && $before - (int) $wallet->held_balance < -$amount) {
+                throw ValidationException::withMessages(['amount' => ['Saldo yang bisa dikurangi hanya Rp '
+                    . number_format(max(0, $before - (int) $wallet->held_balance), 0, ',', '.') . '.']]);
+            }
+
+            $wallet->balance = $before + $amount;
+            $wallet->save();
+
+            $this->walletLedgerService->record(
+                wallet: $wallet,
+                type: $amount > 0 ? 'credit' : 'debit',
+                amount: abs($amount),
+                balanceBefore: $before,
+                balanceAfter: (int) $wallet->balance,
+                referenceType: $referenceType,
+                referenceId: $referenceId,
+                description: $description,
+            );
+
+            return $wallet->fresh();
+        });
+    }
+
     public function getForAgent(User $agent): Wallets
     {
         if (! $agent->isAgent()) {

@@ -21,7 +21,17 @@ class DashboardController extends Controller
         if ($user->isSuperAdmin()) {
             // Awal hari ini menurut WIB, diubah ke zona waktu penyimpanan.
             $today = now(config('app.display_timezone', 'Asia/Jakarta'))->startOfDay()->setTimezone(config('app.timezone'));
+            $report = app(\App\Services\ReportService::class);
+            $hariIni = now(config('app.display_timezone', 'Asia/Jakarta'))->format('Y-m-d');
+            $mingguan = $report->daily(now(config('app.display_timezone', 'Asia/Jakarta'))->subDays(6)->format('Y-m-d'), $hariIni);
+
             return view('dashboard.superadmin', [
+                'days' => $mingguan['days'],
+                'today' => $mingguan['days'][$hariIni],
+                'trxStuck' => Transactions::where('status', 'pending')->where('payment_status', 'paid')->count(),
+                'trxFailedToday' => Transactions::where('created_at', '>=', $today)->where('status', 'failed')->count(),
+                'walletTotal' => (int) \App\Models\Wallets::sum('balance'),
+                'walletHeld' => (int) \App\Models\Wallets::sum('held_balance'),
                 'pendingAgents' => User::where('role', 'agen')->where('status', 'pending')->count(),
                 'activeAgents' => User::where('role', 'agen')->where('status', 'active')->count(),
                 'activeProducts' => Products::sellable()->count(),

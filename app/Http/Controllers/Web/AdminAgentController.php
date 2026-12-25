@@ -15,7 +15,16 @@ class AdminAgentController extends Controller
     {
         $agents = User::query()
             ->where('role', 'agen')
-            ->when($request->status, fn ($q, $v) => $q->where('status', $v))
+            ->when($request->status, fn ($q, $v) => match ($v) {
+                'rejected' => $q->where('status', 'suspended')->whereNotNull('rejected_at'),
+                'suspended' => $q->where('status', 'suspended')->whereNull('rejected_at'),
+                default => $q->where('status', $v),
+            })
+            ->when(trim((string) $request->query('q')), function ($q, $v) {
+                $like = '%' . addcslashes($v, '%_\\') . '%';
+                $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like)
+                    ->orWhere('phone', 'like', $like)->orWhere('store_name', 'like', $like)->orWhere('subdomain', 'like', $like));
+            })
             ->with('wallet')
             ->latest()
             ->paginate(15)
@@ -38,7 +47,7 @@ class AdminAgentController extends Controller
         }
 
         DB::transaction(function () use ($user) {
-            $user->update(['status' => 'active']);
+            $user->forceFill(['status' => 'active', 'rejected_at' => null])->save();
 
             // firstOrCreate: aman kalau approve terpanggil ulang.
             Wallets::firstOrCreate(
@@ -58,7 +67,7 @@ class AdminAgentController extends Controller
             return back()->with('error', 'Agen bukan dalam status pending.');
         }
 
-        $user->update(['status' => 'suspended']);
+        $user->forceFill(['status' => 'suspended', 'rejected_at' => now()])->save();
 
         return back()->with('success', "Pendaftaran {$user->name} ditolak.");
     }
@@ -86,7 +95,7 @@ class AdminAgentController extends Controller
         }
 
         DB::transaction(function () use ($user) {
-            $user->update(['status' => 'active']);
+            $user->forceFill(['status' => 'active', 'rejected_at' => null])->save();
 
             Wallets::firstOrCreate(
                 ['user_id' => $user->id],

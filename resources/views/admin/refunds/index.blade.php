@@ -23,7 +23,8 @@
 </div>
 
 <div class="mb-5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
-    Pembeli QRIS yang transaksinya gagal di IAK dikembalikan uangnya otomatis lewat Midtrans.
+    Pembeli QRIS yang transaksinya gagal di IAK, atau yang membayar setelah pesanannya kedaluwarsa,
+    dikembalikan uangnya otomatis lewat Midtrans.
     Kalau tertahan, klik <b>Coba lagi</b>. Kalau Midtrans menolak, kembalikan uangnya sendiri
     (dashboard Midtrans atau transfer), lalu klik <b>Tandai selesai</b> dan isi nomor referensinya.
     Jangan tandai selesai sebelum uang pembeli benar-benar dikembalikan.
@@ -64,7 +65,7 @@
                 <td class="whitespace-nowrap">{{ $t->created_at->timezone(config('app.display_timezone', 'Asia/Jakarta'))->format('d M Y H:i') }}</td>
                 <td>
                     <div class="font-medium">{{ $t->product?->name ?? '-' }}</div>
-                    <div class="text-xs text-slate-400">{{ $t->ref_id }} &middot; {{ $t->customer_id }}</div>
+                    <div class="text-xs text-slate-400"><a class="link" href="{{ route('admin.transactions.show', $t) }}">{{ $t->ref_id }}</a> &middot; {{ $t->customer_id }}</div>
                 </td>
                 <td>{{ $t->user?->name ?? '-' }}<div class="text-xs text-slate-400">{{ $t->user?->email }}</div></td>
                 <td class="text-right font-semibold whitespace-nowrap">Rp {{ number_format((int) $t->refund_amount, 0, ',', '.') }}</td>

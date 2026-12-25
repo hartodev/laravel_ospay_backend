@@ -27,6 +27,13 @@
     </div>
 @endif
 
+@if ($rugi > 0)
+    <div class="mb-5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
+        <b>{{ number_format($rugi, 0, ',', '.') }} produk rugi</b> kalau dibeli pelanggan toko: aturan komisi umum lebih besar dari sisa untung setelah biaya QRIS.
+        Kecilkan komisi umum atau naikkan harga lewat Margin massal.
+    </div>
+@endif
+
 <div class="grid md:grid-cols-2 gap-4 mb-6">
     <form method="POST" action="{{ route('admin.commissions.store') }}" class="card p-4 text-sm">
         @csrf
@@ -62,6 +69,7 @@
                 <th>Berlaku untuk</th>
                 <th>Tipe</th>
                 <th>Nilai</th>
+                <th>Sisa untung OSPay</th>
                 <th>Status</th>
                 <th></th>
             </tr>
@@ -84,6 +92,19 @@
                     </select>
                 </td>
                 <td><input form="r{{ $r->id }}" type="number" step="0.01" min="0" name="value" value="{{ rtrim(rtrim((string) $r->value, '0'), '.') }}" class="field field-sm w-28"></td>
+                <td class="whitespace-nowrap">
+                    @if ($r->product && $r->product->category === 'prepaid')
+                        @php
+                            $jual = (int) $r->product->price_user;
+                            $margin = $jual - (int) $r->product->base_price;
+                            $komisi = $r->type === 'percentage' ? (int) round($jual * (float) $r->value / 100) : (int) $r->value;
+                            $sisa = $margin - (int) round($jual * $fee) - max(0, min($komisi, max(0, $margin)));
+                        @endphp
+                        <span class="{{ $sisa < 0 ? 'font-semibold text-red-700' : '' }}">{{ $sisa < 0 ? '-' : '' }}Rp {{ number_format(abs($sisa), 0, ',', '.') }}</span>
+                    @else
+                        <span class="text-slate-500">Beda per produk</span>
+                    @endif
+                </td>
                 <td>
                     <select form="r{{ $r->id }}" name="status" class="field field-sm">
                         <option value="active" @selected($r->status === 'active')>active</option>
@@ -103,7 +124,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="5" class="empty">Belum ada aturan komisi. Tambahkan aturan umum di atas agar komisi mulai terbentuk.</td></tr>
+            <tr><td colspan="6" class="empty">Belum ada aturan komisi. Tambahkan aturan umum di atas agar komisi mulai terbentuk.</td></tr>
         @endforelse
         </tbody>
     </table>

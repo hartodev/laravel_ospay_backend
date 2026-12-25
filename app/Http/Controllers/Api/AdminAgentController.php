@@ -141,9 +141,10 @@ class AdminAgentController extends Controller
             ], 422);
         }
 
-        $user->update([
+        $user->forceFill([
             'status' => 'suspended',
-        ]);
+            'rejected_at' => now(),
+        ])->save();
 
         return response()->json([
             'message' =>

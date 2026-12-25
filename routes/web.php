@@ -212,8 +212,24 @@ Route::middleware(['tenant', 'auth:sanctum', \Laravel\Sanctum\Http\Middleware\Au
     | SUPERADMIN ONLY  (/admin/...)
     |----------------------------------------------------------------------
     */
-    Route::middleware(WebCheckRole::class.':superadmin')->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware([WebCheckRole::class.':superadmin', \App\Http\Middleware\LogAdminAction::class])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/agents', [AdminAgentController::class, 'index'])->name('agents.index');
+        Route::get('/transactions', [\App\Http\Controllers\Web\AdminTransactionController::class, 'index'])->name('transactions.index');
+        Route::get('/transactions/{transaction}', [\App\Http\Controllers\Web\AdminTransactionController::class, 'show'])->name('transactions.show');
+        Route::post('/transactions/{transaction}/refresh', [\App\Http\Controllers\Web\AdminTransactionController::class, 'refresh'])->middleware('throttle:30,1,cek')->name('transactions.refresh');
+        Route::get('/deposits', [\App\Http\Controllers\Web\AdminDepositController::class, 'index'])->name('deposits.index');
+        Route::post('/deposits/{deposit}/refresh', [\App\Http\Controllers\Web\AdminDepositController::class, 'refresh'])->middleware('throttle:30,1,cek')->name('deposits.refresh');
+        Route::get('/customers', [\App\Http\Controllers\Web\AdminCustomerController::class, 'index'])->name('customers.index');
+        Route::post('/customers/{user}/block', [\App\Http\Controllers\Web\AdminCustomerController::class, 'block'])->name('customers.block');
+        Route::post('/customers/{user}/unblock', [\App\Http\Controllers\Web\AdminCustomerController::class, 'unblock'])->name('customers.unblock');
+        Route::post('/customers/{user}/reset', [\App\Http\Controllers\Web\AdminCustomerController::class, 'reset'])->middleware('throttle:10,1,reset')->name('customers.reset');
+        Route::get('/mutations', [\App\Http\Controllers\Web\AdminWalletController::class, 'mutations'])->name('mutations.index');
+        Route::get('/agents/{user}', [\App\Http\Controllers\Web\AdminWalletController::class, 'agent'])->name('agents.show');
+        Route::post('/agents/{user}/correct', [\App\Http\Controllers\Web\AdminWalletController::class, 'correct'])->middleware('throttle:10,1,koreksi')->name('agents.correct');
+        Route::get('/reports', [\App\Http\Controllers\Web\AdminReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export', [\App\Http\Controllers\Web\AdminReportController::class, 'export'])->middleware('throttle:10,1,ekspor')->name('reports.export');
+        Route::get('/logs', [\App\Http\Controllers\Web\AdminReportController::class, 'logs'])->name('logs.index');
+
         Route::post('/agents/{user}/approve', [AdminAgentController::class, 'approve'])->name('agents.approve');
         Route::post('/agents/{user}/reject', [AdminAgentController::class, 'reject'])->name('agents.reject');
         Route::post('/agents/{user}/suspend', [AdminAgentController::class, 'suspend'])->name('agents.suspend');

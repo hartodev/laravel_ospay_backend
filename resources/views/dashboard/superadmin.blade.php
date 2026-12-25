@@ -36,6 +36,35 @@
     </a>
 </div>
 
+@php $rp = fn ($n) => ($n < 0 ? '-' : '') . 'Rp ' . number_format(abs((int) $n), 0, ',', '.'); @endphp
+@if ($trxStuck > 0)
+    <a href="{{ route('admin.transactions.index', ['status' => 'macet']) }}" class="mb-4 block rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:border-amber-400"><b>{{ $trxStuck }} transaksi sudah dibayar tetapi belum selesai.</b> Lihat &rarr;</a>
+@endif
+<div class="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    @foreach ([
+        ['Omzet hari ini', $rp($today['omzet']), $today['count'] . ' transaksi sukses'],
+        ['Laba hari ini (perkiraan)', $rp($today['laba']), 'setelah biaya QRIS dan komisi'],
+        ['Gagal hari ini', $trxFailedToday, 'termasuk QRIS yang tidak dibayar'],
+        ['Total saldo agen', $rp($walletTotal), 'Ditahan ' . $rp($walletHeld)],
+    ] as [$l, $v, $s])
+        <div class="card card-pad"><div class="stat-label">{{ $l }}</div><div class="stat-value text-xl">{{ $v }}</div><div class="mt-1 text-xs text-slate-500">{{ $s }}</div></div>
+    @endforeach
+</div>
+
+@php $maks = max(1, max(array_column($days, 'omzet'))); @endphp
+<div class="card card-pad mb-4">
+    <div class="mb-4 flex items-center justify-between"><div class="stat-label">Omzet 7 hari terakhir</div><a href="{{ route('admin.reports.index') }}" class="link text-sm">Laporan lengkap</a></div>
+    <div class="flex items-end gap-2 border-b border-slate-200" style="height:140px">
+        @foreach ($days as $d => $r)
+            <div class="group relative flex h-full flex-1 items-end justify-center" tabindex="0" aria-label="{{ \Carbon\Carbon::parse($d)->format('d M') }}: omzet {{ $rp($r['omzet']) }}">
+                <div class="w-full bg-brand-600" style="max-width:36px;border-radius:4px 4px 0 0;height:{{ $r['omzet'] > 0 ? max(2, round($r['omzet'] / $maks * 100, 1)) : 0 }}%"></div>
+                <div class="pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-xs text-white group-hover:block group-focus:block">{{ $rp($r['omzet']) }}<br>{{ $r['count'] }} transaksi, laba {{ $rp($r['laba']) }}</div>
+            </div>
+        @endforeach
+    </div>
+    <div class="mt-2 flex gap-2 text-xs text-slate-500">@foreach ($days as $d => $r)<div class="flex-1 text-center">{{ \Carbon\Carbon::parse($d)->format('d/m') }}</div>@endforeach</div>
+</div>
+
 <div class="grid gap-4 sm:grid-cols-3">
     <div class="card card-pad">
         <div class="stat-label">Agen aktif</div>

@@ -21,13 +21,19 @@
         $menu = match (true) {
             $u->isSuperAdmin() => [
                 ['Dashboard', 'dashboard', 'dashboard', 'home'],
+                ['Transaksi', 'admin.transactions.index', 'admin.transactions.*', 'receipt'],
+                ['Deposit Agen', 'admin.deposits.index', 'admin.deposits.*', 'download'],
                 ['Agen', 'admin.agents.index', 'admin.agents.*', 'users'],
+                ['Pelanggan', 'admin.customers.index', 'admin.customers.*', 'users'],
+                ['Mutasi Saldo', 'admin.mutations.index', 'admin.mutations.*', 'wallet'],
+                ['Laporan', 'admin.reports.index', 'admin.reports.*', 'grid'],
                 ['Produk & Harga', 'admin.products.index', 'admin.products.*', 'tag'],
                 ['Aturan Komisi', 'admin.commissions.index', 'admin.commissions.*', 'coins'],
                 ['Antrean Refund' . ($refundOpen ? " ({$refundOpen})" : ''), 'admin.refunds.index', 'admin.refunds.*', 'receipt'],
                 ['Konten Aplikasi', 'admin.content.index', 'admin.content.*', 'globe'],
                 ['Logo & Ikon', 'admin.content.logo', 'admin.content.logo*', 'image'],
                 ['Tema Warna', 'admin.theme.edit', 'admin.theme.*', 'palette'],
+                ['Log Aktivitas', 'admin.logs.index', 'admin.logs.*', 'receipt'],
             ],
             $u->isAgent() => [
                 ['Dashboard', 'dashboard', 'dashboard', 'home'],

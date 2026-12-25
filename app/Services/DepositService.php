@@ -102,9 +102,10 @@ class DepositService
      * Tidak pernah melempar exception: kalau Midtrans tidak bisa
      * dihubungi, deposit dikembalikan apa adanya.
      */
-    public function syncWithMidtrans(Deposits $deposit): Deposits
+    public function syncWithMidtrans(Deposits $deposit, bool $force = false): Deposits
     {
-        if ($deposit->status !== 'pending') {
+        // $force: superadmin mengecek ulang deposit yang sudah terlanjur kedaluwarsa / dibatalkan.
+        if ($deposit->status === 'success' || (! $force && $deposit->status !== 'pending')) {
             return $deposit;
         }
 
